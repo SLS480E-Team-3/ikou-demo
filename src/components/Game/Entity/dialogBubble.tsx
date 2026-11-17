@@ -24,6 +24,7 @@ export type Dialog = {
     condition: Condition // condition: **closed union of five names** -> **Condition**, mechanism: the same five plus 'retry' and the level labels, see the type above // condition: **no quest** -> **+ quest**, reason: an NPC offers the island's next quest, mechanism: pickDialog plays it while a quest is open // condition: **spoken | questCleared | default** -> **+ greeting**, reason: NPC data is one Dialog[] now, mechanism: the greeting shown in range is just the entry tagged 'greeting'
     jp: string | string[], en: string | string[]
     choices?: { jp: string, en: string }[] // choices: **none** -> **choices?**, reason: a quest offer ends in はい / いいえ, mechanism: shown as buttons under the entry's last line; GameScene decides what each index does
+    big?: boolean[] // big: **none** -> **big?**, reason: Ryuuko's target kana is shown alone and large, mechanism: index-aligned with jp; a true line is paged on its own and drawn at BIG_SCALE x the font, centered
     audio?: string | string[] // audio: **none** -> **audio?**, reason: lines play recorded mp3s, mechanism: file name (no .mp3) per jp line, index-aligned; missing = silent. NPCRenderer turns it into a URL with the NPC's voice folder
 }
 
@@ -35,6 +36,8 @@ type DialogBubbleProps = {
     audio?: string, // speak: **speak?: NPCVoice** -> **audio?: string**, reason: speechSynthesis replaced by recorded mp3s, mechanism: URL of the clip played when the bubble shows; left out = silent (EntityRenderer's bubbles, lines with no recording)
     choices?: Dialog['choices'], // choices: **none** -> **choices?**, mechanism: NPCRenderer passes them only on a talk's last line; drawn once that line has fully typed
     panel?: boolean, // panel: **none** -> **panel?**, reason: on phones the talk bubble was small and fit 15 characters, mechanism: true = on a phone-wide scene, draw this as the top-half panel (see DialogPanelHost) instead of the world bubble; NPCRenderer sets it for the active talk only
+    panelBottom?: number, // panelBottom: **none (always 0.5)** -> **panelBottom?**, reason: the tile path's quest ask should reach down to just above the player, mechanism: the share of the scene's height the panel's tail tip reaches; left out = 0.5 (the NPC talk panel, unchanged)
+    wide?: boolean, // wide: **none** -> **wide?**, reason: the in-range greeting was tiny on phones, mechanism: true = on a phone-wide scene, draw it in screen px, as wide as the screen minus WIDE_GAP each side, with the panel's font, its tail on the NPC; NPCRenderer sets it for the greeting (not the active talk, which is the panel)
     hint?: KeyHintProps, // hint: **none** -> **hint?**, reason: onboarding testers (4 Nov) didn't see that Space advances the text, mechanism: a KeyHintButton pinned to the bubble's bottom-right corner; NPCRenderer sets it while Space works on the shown line
     dialogs: Dialog[] // text, en: **text?, en?** -> **dialog: Dialog[]**, reason: a line's Japanese and English travel together with the condition they're said under, mechanism: each Dialog's jp lines page as before and en[i] types under jp[i]; the entries play in order, so the caller picks which ones (by condition) to pass
 }
@@ -96,23 +99,28 @@ export const CHOICE_TAP_ATTR = 'data-choice'
 const CHOICE_BG = '#ffe9a8'
 
 export const DialogPanelHost = createContext<HTMLElement | null>(null)
+
+export type SceneCam = { x: number, y: number, zoom: number }
+export const SceneCamera = createContext<SceneCam | null>(null)
+// SceneCamera: **none** -> **GameScene's camera (view center in world px + zoom)**, reason: the phone greeting bubble is drawn in screen px over the NPC, mechanism: a world point maps to the host as W/2 + (wx - x) * zoom, H/2 + (wy - y) * zoom, the same transform the world div uses; GameScene re-renders every frame, so it stays current
+const WIDE_GAP = 8 // css px between the phone greeting bubble and each side of the screen
 // the screen-space box (GameScene's, over the whole scene) a mobile talk
 // panel portals into. null outside a GameScene, so the bubble stays a bubble
 
 const PHONE_MAX_W = 768 // css px; narrower scenes get the panel, same cut as Hiroko's touch / keys lines (tutorial.ts)
 const PANEL_BASE_FONT = 24 // css px: JA_FONT x the talk zoom (8 x 3), the size the world bubble's Japanese is on screen today
-export const PANEL_FONT_SCALE = 1.1 // the panel's text vs PANEL_BASE_FONT; tune here (1.1 = 10% bigger)
+export const PANEL_FONT_SCALE = 1.32 // the panel's text vs PANEL_BASE_FONT; tune here (1.1 = 10% bigger) // PANEL_FONT_SCALE: **1.1** -> **1.32**, mechanism: 20% bigger text on the phone panel (1.1 x 1.2); panelFit re-derives chars per line and lines per page from the bigger font, so pages just hold fewer characters
 const PANEL_MARGIN = 12 // css px from the scene's sides and the safe area's top
 const PANEL_RESERVE = 150 // css px of the half screen kept off the Japanese lines: the safe-area top (up to ~60), the English line, the choices and the tail
 const LINE_H = 1.3
 
 type PanelFit = { font: number, pageChars: number, perLine: number, lines: number }
-const panelFit = (host: HTMLElement): PanelFit => {
+const panelFit = (host: HTMLElement, bottom = 0.5): PanelFit => { // args: **host** -> **+ bottom**, mechanism: the lines are counted for the panel's real height (see panelBottom)
     const font = PANEL_BASE_FONT * PANEL_FONT_SCALE
     const s = font / JA_FONT
     const innerW = host.clientWidth - 2 * PANEL_MARGIN - 2 * (6 * s + BUBBLE_BORDER_W * s)
     const perLine = Math.max(1, Math.floor(innerW / font))
-    const lines = Math.max(1, Math.floor((host.clientHeight / 2 - PANEL_MARGIN - PANEL_RESERVE) / (font * LINE_H)))
+    const lines = Math.max(1, Math.floor((host.clientHeight * bottom - PANEL_MARGIN - PANEL_RESERVE) / (font * LINE_H)))
     return { font, pageChars: perLine * lines, perLine, lines }
 }
 // how much Japanese one panel page holds: full-width kana are one font size
@@ -123,16 +131,19 @@ const panelFit = (host: HTMLElement): PanelFit => {
 
 const toList = (text?: string | string[]) => typeof text === 'string' ? [text] : text ?? []
 
-type Page = { chars: string[], en: string[] }
+type Page = { chars: string[], en: string[], big?: boolean } // page: **+ big**, mechanism: see Dialog.big
+const BIG_SCALE = 2 // a big line's font vs the normal one
 
 const toPages = (dialog: Dialog[], pageChars = PAGE_CHARS): Page[] => { // args: **+ pageChars**, mechanism: the mobile panel pages by what fits its size (panelFit); the bubble keeps PAGE_CHARS // args: **(text, en)** -> **(dialog)**, mechanism: each entry's jp / en lists are paired up first, then paged the same way
-    const lines = dialog.flatMap(d => { const ens = toList(d.en); return toList(d.jp).map((ja, i) => ({ ja, en: ens[i] })) })
-    const pages = lines.flatMap(({ ja: line, en }) => {
+    const lines = dialog.flatMap(d => { const ens = toList(d.en); return toList(d.jp).map((ja, i) => ({ ja, en: ens[i], big: !!d.big?.[i] })) }) // lines: **+ big**, mechanism: see Dialog.big
+    const pages = lines.flatMap(({ ja: line, en, big }): Page[] => {
         if (line === '') return en ? [{ chars: [], en: Array.from(en) }] : [] // empty jp: **skipped** -> **an English-only page when en is set**, reason: Hiroko's tutorial lines are English, mechanism: English isn't cut into PAGE_CHARS pages (it wraps), so the line rides the small en text
         const chars = Array.from(line)
-        const n = Math.ceil(chars.length / pageChars) // size: **PAGE_CHARS** -> **pageChars**, mechanism: see args
+        const per = big ? Math.max(1, Math.floor(pageChars / BIG_SCALE)) : pageChars // per: **pageChars** -> **/ BIG_SCALE on a big line**, mechanism: characters BIG_SCALE x wider, so fewer fit a page
+        const n = Math.ceil(chars.length / per) // size: **PAGE_CHARS** -> **pageChars**, mechanism: see args
         return Array.from({ length: n }, (_, i) => ({
-            chars: chars.slice(i * pageChars, (i + 1) * pageChars),
+            chars: chars.slice(i * per, (i + 1) * per),
+            big,
             en: i === n - 1 ? Array.from(en ?? '') : [], // en: **ens[li]** -> **the line's own en**, mechanism: paired with its jp line above
         }))
     })
@@ -146,12 +157,17 @@ const toPages = (dialog: Dialog[], pageChars = PAGE_CHARS): Page[] => { // args:
 // line has been read, and isn't cut into pages (it wraps instead)
 
 // index show in front of name
-export default function DialogBubble({ x, y = 0, h, dialogs, tapId, audio, choices, panel = false, hint }: DialogBubbleProps) { // props: **+ hint**, mechanism: see hint // props: **+ panel**, mechanism: see panel // props: **no choices** -> **+ choices**, mechanism: see choices // props: **text, en** -> **dialog**, mechanism: see dialog
+export default function DialogBubble({ x, y = 0, h, dialogs, tapId, audio, choices, panel = false, panelBottom = 0.5, wide = false, hint }: DialogBubbleProps) { // props: **+ hint**, mechanism: see hint // props: **+ panel**, mechanism: see panel // props: **no choices** -> **+ choices**, mechanism: see choices // props: **text, en** -> **dialog**, mechanism: see dialog
     const host = useContext(DialogPanelHost)
-    const fit = panel && host && host.clientWidth > 0 && host.clientWidth < PHONE_MAX_W ? panelFit(host) : undefined
+    const cam = useContext(SceneCamera)
+    const phone = !!host && host.clientWidth > 0 && host.clientWidth < PHONE_MAX_W
+    const fit = panel && phone && host ? panelFit(host, panelBottom) : undefined
+    const wideFit = !fit && wide && phone && host && cam && x !== undefined ? panelFit(host) : undefined
+    // wideFit: the panel's font and chars per line for the phone greeting;
+    // its page is two lines (pageChars below), since the bubble sizes to its text
     // fit: set only for an active talk on a phone-wide scene; undefined = the
     // world bubble exactly as before
-    const pages = toPages(dialogs, fit?.pageChars) // pageChars: **PAGE_CHARS** -> **fit's page size on the panel**, mechanism: see panelFit // pages: **toPages(text, en)** -> **toPages(dialog)**, mechanism: each page carries its English (only a line's last page has any)
+    const pages = toPages(dialogs, fit?.pageChars ?? (wideFit && wideFit.perLine * 2)) // pageChars: **+ two wide lines for the phone greeting**, mechanism: see wideFit // pageChars: **PAGE_CHARS** -> **fit's page size on the panel**, mechanism: see panelFit // pages: **toPages(text, en)** -> **toPages(dialog)**, mechanism: each page carries its English (only a line's last page has any)
     const textKey = pages.map(p => p.chars.join('') + '\t' + p.en.join('')).join('\n') // key: **Japanese only** -> **+ English**, mechanism: a changed translation also restarts the typing
     const [typing, setTyping] = useState({ key: textKey, page: 0, n: 0, e: 0 }) // state: **{ page, n }** -> **+ e**, mechanism: e = English characters typed on this page
     const cur = typing.key === textKey ? typing : { key: textKey, page: 0, n: 0, e: 0 }
@@ -190,7 +206,7 @@ export default function DialogBubble({ x, y = 0, h, dialogs, tapId, audio, choic
         return () => stopLine(audio)
     }, [audio]) // effect: **speakJa(jaText, speak)** -> **playLine(audio)**, reason: recorded mp3s instead of speechSynthesis, mechanism: plays once as the line starts typing; keyed on the URL string, so per-frame re-renders don't replay it, and a new line or an unmount stops it
 
-    const s = fit ? fit.font / JA_FONT : 1
+    const s = (fit ?? wideFit) ? (fit ?? wideFit)!.font / JA_FONT : 1 // s: **panel only** -> **+ the phone greeting**, mechanism: same screen-px scale as the panel
     // s: **none** -> **panel font / JA_FONT on the panel, else 1**, mechanism: every size below (fonts, padding, border, tail) is its world-bubble value x s, so the panel is the bubble drawn bigger in screen px
     const body = (
         <div
@@ -205,11 +221,13 @@ export default function DialogBubble({ x, y = 0, h, dialogs, tapId, audio, choic
                 overflowWrap: 'anywhere',
                 ...(fit
                     ? { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' as const, boxSizing: 'border-box' as const }
+                    : wideFit ? { boxSizing: 'border-box' as const } // layout: **+ full wrapper width for the phone greeting**, mechanism: a block filling the screen-wide wrapper, its height from the text
                     : { width: 'max-content', maxWidth: page.chars.length ? BUBBLE_MAX_W : EN_ONLY_MAX_W }), // maxWidth: **BUBBLE_MAX_W** -> **EN_ONLY_MAX_W on an English-only page**, mechanism: see EN_ONLY_MAX_W // maxWidth: **120** -> **BUBBLE_MAX_W**, mechanism: see BUBBLE_MAX_W
                 // layout: **max-content bubble** -> **a column filling the panel when fit**, mechanism: the panel's height is fixed (top half), so the text sits at the top and the choices are pushed to the bottom (marginTop auto)
             }}
         >
-            <div>
+            <div style={fit ? { flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' } : undefined}> {/* text group: **Japanese and English sat at the panel's top** -> **one wrapper, centered vertically on the panel**, reason: the bigger panel left the text stuck at the top with empty space under it, mechanism: on the panel the wrapper takes the column's free height (flex 1) and centers its two lines in it; the choices stay at the bottom below it. The untyped rest is still laid out (hidden), so the centered block doesn't move while typing. In the world bubble (no fit) it's a plain block, so nothing changes there */}
+            <div style={page.big ? { fontSize: JA_FONT * BIG_SCALE * s, textAlign: 'center' } : undefined}> {/* style: **none** -> **BIG_SCALE font, centered on a big page**, mechanism: see Dialog.big */}
                 {page.chars.slice(0, cur.n).join('')}
                 <span style={{ visibility: 'hidden' }}>{page.chars.slice(cur.n).join('')}</span> {/* text: **text?.map((l,i) => l[i])** -> **typed part + hidden rest of the page**, reason: show PAGE_CHARS characters at a time, typed one by one, mechanism: the untyped rest still takes up space but isn't painted, so the bubble is sized to the whole page from the first character and doesn't grow or shift the tail while typing */}
             </div> {/* wrapper: **bare text** -> **a block div**, mechanism: a block in a block lays out the same in the bubble, and in the panel's flex column it stays one item instead of each text run becoming its own */}
@@ -219,6 +237,7 @@ export default function DialogBubble({ x, y = 0, h, dialogs, tapId, audio, choic
                     <span style={{ visibility: 'hidden' }}>{page.en.slice(cur.e).join('')}</span>
                 </div>
             )}
+            </div>
             {/* English: a block under the Japanese at EN_FONT, typed the
                 same way (typed part + hidden rest), so the bubble is sized
                 for both lines from the start and never grows mid-talk. It
@@ -241,21 +260,30 @@ export default function DialogBubble({ x, y = 0, h, dialogs, tapId, audio, choic
                 CHOICE_TAP_ATTR rect */}
         </div>
     )
+    const W = host?.clientWidth ?? 0, H = host?.clientHeight ?? 0
+    const toScreen = (wx: number, wy: number) => cam ? { x: W / 2 + (wx - cam.x) * cam.zoom, y: H / 2 + (wy - cam.y) * cam.zoom } : { x: 0, y: 0 }
+    const npcAt = wideFit ? toScreen(x ?? 0, y - h / 2 - BUBBLE_GAP) : undefined
+    const tailX = npcAt ? Math.min(Math.max(npcAt.x - WIDE_GAP, (TAIL + 6) * s), W - 2 * WIDE_GAP - (TAIL + 6) * s) : undefined
+    // npcAt: the point BUBBLE_GAP above the NPC's head, on the screen; the
+    // wide bubble's tail tip sits there. tailX: that x inside the wrapper,
+    // kept off the bubble's corners so the tail never hangs past its side
+    const tailLeft = tailX === undefined ? {} : { left: tailX }
     const tail = <>
-        <div style={triangle(TAIL * s, BUBBLE_BOARDER, `calc(100% - ${TAIL * s}px)`)} />
-        <div style={triangle(TAIL_INNER * s + SEAM, BUBBLE_BG, `calc(100% - ${(TAIL + BUBBLE_BORDER_W) * s + SEAM}px)`)} /> {/* fill triangle: **top at the border's top edge, size TAIL_INNER** -> **SEAM px higher and SEAM px bigger**, mechanism: its top edge used to land exactly on the body fill's bottom edge, and the anti-aliased edges of the two boxes left a thin line at the scene zoom; now it overlaps the body fill by SEAM px, so no edge meets there. At 45° a triangle SEAM higher and SEAM bigger has the same slanted sides, so the black outline of the tail doesn't change */}
+        <div style={{ ...triangle(TAIL * s, BUBBLE_BOARDER, `calc(100% - ${TAIL * s}px)`), ...tailLeft }} />
+        <div style={{ ...triangle(TAIL_INNER * s + SEAM, BUBBLE_BG, `calc(100% - ${(TAIL + BUBBLE_BORDER_W) * s + SEAM}px)`), ...tailLeft }} /> {/* left: **always 50%** -> **the NPC's x on the phone greeting**, mechanism: the wrapper spans the screen, so the tail moves to point at the NPC instead of the middle */} {/* fill triangle: **top at the border's top edge, size TAIL_INNER** -> **SEAM px higher and SEAM px bigger**, mechanism: its top edge used to land exactly on the body fill's bottom edge, and the anti-aliased edges of the two boxes left a thin line at the scene zoom; now it overlaps the body fill by SEAM px, so no edge meets there. At 45° a triangle SEAM higher and SEAM bigger has the same slanted sides, so the black outline of the tail doesn't change */}
     </>
     // tail: **inline** -> **shared, sized x s**, mechanism: the panel keeps the bubble's tail, pointing down at the NPC the talk camera centers below it
 
     if (fit && host) return createPortal(
         <div
+            data-panel="" // attr: **none** -> **data-panel**, reason: the phone greeting portals into the same host, mechanism: GameScene pushes the camera only while an element with this attribute is in the host, so a greeting doesn't move the view
             data-npc={tapId}
             style={{
                 position: 'absolute',
                 top: `calc(var(--safe-top, 0px) + ${PANEL_MARGIN}px)`,
                 left: PANEL_MARGIN,
                 right: PANEL_MARGIN,
-                height: `calc(50% - var(--safe-top, 0px) - ${PANEL_MARGIN}px)`,
+                height: `calc(${panelBottom * 100}% - var(--safe-top, 0px) - ${PANEL_MARGIN}px)`, // height: **50% - ...** -> **panelBottom - ...**, mechanism: see panelBottom; 0.5 gives the old height
                 display: 'flex',
                 flexDirection: 'column',
                 paddingBottom: TAIL * s,
@@ -279,6 +307,34 @@ export default function DialogBubble({ x, y = 0, h, dialogs, tapId, audio, choic
     // anywhere on the panel advances the talk, and the choices keep
     // CHOICE_TAP_ATTR; GameScene finds both by rect inside its own div,
     // where the portal's host lives
+
+    if (wideFit && host && npcAt) return createPortal(
+        <div
+            data-npc={tapId}
+            style={{
+                position: 'absolute',
+                left: WIDE_GAP,
+                right: WIDE_GAP,
+                top: npcAt.y,
+                transform: 'translateY(-100%)',
+                paddingBottom: TAIL * s,
+                filter: `drop-shadow(${3 * s}px ${3 * s}px 0 ${BUBBLE_SHADOW})`,
+                pointerEvents: 'none',
+                userSelect: 'none',
+            }}
+        >
+            {body}
+            {hint && <KeyHintButton {...hint} style={{ position: 'absolute', right: 4 * s, bottom: (TAIL + 4) * s, ...hint.style }} />}
+            {tail}
+        </div>,
+        host,
+    )
+    // phone greeting (wide): the bubble in GameScene's screen-space host,
+    // WIDE_GAP from both sides, its bottom (the tail tip) BUBBLE_GAP world px
+    // above the NPC's head, mapped through SceneCamera each frame so it
+    // follows the NPC as the camera moves. data-npc stays on it, so tapping
+    // it still starts the talk; the key hint sits inside its bottom-right
+    // corner like the panel's
 
     return (
         <div

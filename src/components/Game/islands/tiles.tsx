@@ -184,7 +184,8 @@ export const useTileWalk = (tiles: FileTile[], cleared: boolean[], onYes: (tile:
             <div style={{ position: 'absolute', left: 0, top: 0, zIndex: BG_H + 1 }}>
                 <DialogBubble x={spot.x} y={spot.y} h={ENT_H}
                     dialogs={[ask]}
-                    choices={[{ jp: 'はい', en: 'Yes' }, { jp: 'いいえ', en: 'No' }]} />
+                    choices={[{ jp: 'はい', en: 'Yes' }, { jp: 'いいえ', en: 'No' }]}
+                    panel panelBottom={0.63} /> {/* panelBottom: **0.5** -> **0.63**, reason: the panel should reach down to just above the player (your 2:26 mark), mechanism: with GameScene's PANEL_PUSH 0.22 the player's head sits ~66% down, so the tail tip at 63% points right at it */} {/* panel: **none (always the small world bubble)** -> **panel**, reason: the quest ask was tiny on phones next to the NPC talk panel, mechanism: renderWorld runs inside GameScene's DialogPanelHost, so on a phone-wide scene the ask portals into the same top-half panel (bigger text, centered, choices at the bottom); wider scenes keep the bubble over the player */}
             </div>
         )}
     </>

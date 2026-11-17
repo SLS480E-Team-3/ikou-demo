@@ -12,6 +12,7 @@ export type NPCProps = {
     quest?: { id: number, title: string, status?: 'done' | 'resume' }
     kana?: string // kana: **none** -> **kana?**, reason: each island-1 NPC trains one vowel, mechanism: IslandScene gives it the quest row with the same kana; MobileTester opens the training on it directly
     role?: string // role: **none** -> **role?**, reason: players couldn't tell who explains the quest and who starts it, mechanism: drawn as a tag under the body, always visible; set from NPC_ROLE (toNPCProps.ts)
+    noGreeting?: boolean // noGreeting: **none** -> **noGreeting?**, reason: during a quest level Ryuuko's in-range greeting (いくわよ！) covered the field, mechanism: true = no bubble while the player is in range; a talk still shows
 }
 // selected: **in NPCProps** -> **NPCRenderer prop**, reason: which NPC is
 // talking is scene state, not NPC data, mechanism: GameScene passes
@@ -39,7 +40,7 @@ export const talkLines = (npc: NPCProps, spoken: boolean, questOpen = false) => 
     const d = pickDialog(npc, spoken, questOpen)
     const en = toList(d.en)
     const audio = toList(d.audio ?? [])
-    return toList(d.jp).map((jp, i) => ({ jp, en: en[i] ?? '', audio: audio[i] })) // lines: **{ jp, en }** -> **+ audio**, mechanism: the line's mp3 file name, index-aligned like en
+    return toList(d.jp).map((jp, i) => ({ jp, en: en[i] ?? "", audio: audio[i], big: !!d.big?.[i] })) // lines: **+ big**, mechanism: the line keeps its Dialog.big flag so the talk bubble draws it large // lines: **{ jp, en }** -> **+ audio**, mechanism: the line's mp3 file name, index-aligned like en
 }
 // the lines a talk steps through, one per tap, each paired with its English
 // (index-aligned; a missing one is '' = no English line)
@@ -66,7 +67,7 @@ export default function NPCRenderer({ npc, index, velocity, inRange, selected = 
     const lines = talkLines(npc, spoken, questOpen) // talkLines: **(npc, spoken)** -> **+ questOpen**
     const picked = pickDialog(npc, spoken, questOpen)
     const cur = line === undefined ? undefined : lines[line]
-    const dialogs: Dialog[] | undefined = selected ? (cur && [{ condition: picked.condition, jp: cur.jp, en: cur.en }]) : inRange ? [greeting(npc)] : undefined
+    const dialogs: Dialog[] | undefined = selected ? (cur && [{ condition: picked.condition, jp: cur.jp, en: cur.en, ...(cur.big && { big: [true] }) }]) : inRange && !npc.noGreeting ? [greeting(npc)] : undefined // dialogs: **jp, en** -> **+ big when the line has it**, mechanism: DialogBubble draws that page at BIG_SCALE, centered
     const choices = selected && line === lines.length - 1 ? picked.choices : undefined
     // choices: the picked entry's answer buttons, only on its last line
     // dialogs: **text + en** -> **Dialog[]**, mechanism: talking = just the
@@ -129,7 +130,7 @@ export default function NPCRenderer({ npc, index, velocity, inRange, selected = 
                 translateX(-50%). Below the body, not above, so it never
                 collides with the name tag or the dialog bubble, and it stays
                 on whether or not the player is in range */}
-            {dialogs && <DialogBubble x={ent.x} y={ent.y} h={ent.h} dialogs={dialogs} tapId={tap && index} audio={audio} choices={choices} panel={selected} hint={hint} />} {/* props: **+ hint**, mechanism: see hint */} {/* panel: **none** -> **selected**, reason: bigger talk text on phones, mechanism: only the active talk moves to the top-half panel; the in-range greeting stays a small bubble over the NPC */} {/* speak: **npc.voice while selected** -> **audio URL**, reason: mp3s replace speechSynthesis and the greeting plays too, mechanism: see audio above */} {/* dialogs: **one wrapped default line** -> **the entry picked above**, mechanism: see dialogs */}
+            {dialogs && <DialogBubble x={ent.x} y={ent.y} h={ent.h} dialogs={dialogs} tapId={tap && index} audio={audio} choices={choices} panel={selected} wide={!selected} hint={hint} />} {/* wide: **none** -> **!selected**, reason: the greeting was tiny on phones, mechanism: the in-range greeting draws screen-wide with the panel font (DialogBubble wide); the active talk stays the panel */} {/* props: **+ hint**, mechanism: see hint */} {/* panel: **none** -> **selected**, reason: bigger talk text on phones, mechanism: only the active talk moves to the top-half panel; the in-range greeting stays a small bubble over the NPC */} {/* speak: **npc.voice while selected** -> **audio URL**, reason: mp3s replace speechSynthesis and the greeting plays too, mechanism: see audio above */} {/* dialogs: **one wrapped default line** -> **the entry picked above**, mechanism: see dialogs */}
         </>
     )
 }

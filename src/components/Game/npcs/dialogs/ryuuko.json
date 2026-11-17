@@ -11,10 +11,15 @@
       ],
       "lines": [
         {
-          "kana": "こんかいのおだいは「{target}」よ！",
-          "text": "今回のお題は{target}",
+          "kana": "こんかいのおだいは",
+          "text": "今回のお題は",
           "en": "This time's target is \"{target}\"!",
           "style": "confident trainer, announcing the target, the voice stays up at the end because a word follows"
+        },
+        {
+          "kana": "「{target}」",
+          "text": "{target}",
+          "big": true
         },
         {
           "kana": "じゅんびはできてる？",

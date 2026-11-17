@@ -112,7 +112,7 @@ export const questIslandNpcs = (w: number, h: number, phase: TrainingPhase, targ
     const elenaX = phase === 'fail' ? cx - 40 : cx + 60
     const condition = phaseCondition(phase, failedLevel)
     return [
-        toNPCProps(ryuuko, ryuukoX, ryuukoY, sceneDialog(ryuuko, condition, target)), // npc: **npc(..., ryuukoDialog(phase, target))** -> **toNPCProps(ryuuko, x, y, sceneDialog(...))**, mechanism: name / voice / color come from ryuuko.json and the lines are the json entry of this phase's condition // // dialog: **ryuukoDialog(phase)** -> **+ target**, mechanism: forwards the target kana
+        { ...toNPCProps(ryuuko, ryuukoX, ryuukoY, sceneDialog(ryuuko, condition, target)), noGreeting: phase === 'play1' || phase === 'play2' }, // noGreeting: **none** -> **while a level runs**, mechanism: see NPCProps.noGreeting // npc: **npc(..., ryuukoDialog(phase, target))** -> **toNPCProps(ryuuko, x, y, sceneDialog(...))**, mechanism: name / voice / color come from ryuuko.json and the lines are the json entry of this phase's condition // // dialog: **ryuukoDialog(phase)** -> **+ target**, mechanism: forwards the target kana
         ...(withElena ? [toNPCProps(elena, elenaX, y, sceneDialog(elena, condition))] : []), // npc: **npc(..., elenaDialog(phase))** -> **toNPCProps(elena, x, y, sceneDialog(...))**, mechanism: same as Ryuuko, from elena.json // // voice: **undefined** -> **'elena'**, mechanism: lines load from public/dialog/elena/
     ]
 }

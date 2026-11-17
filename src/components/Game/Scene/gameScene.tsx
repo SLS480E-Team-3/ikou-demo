@@ -7,7 +7,7 @@ import { ENT_H, ENT_W } from "../Entity/entityRenderer" // imports: **ENT_H, ENT
 import NPCRenderer, { NPCProps, NPC_TAP_ATTR, pickDialog, talkLines } from "../Entity/npcRenderer" // imports: **+ pickDialog**, mechanism: reads the talk's choices
 import { lineUrl, preloadClips } from "../Entity/voice"
 // voice preload: the scene decodes its NPC lines up front (see voiceUrls)
-import { BUBBLE_BOARDER, BUBBLE_BORDER_W, CHOICE_TAP_ATTR, DialogPanelHost } from "../Entity/dialogBubble" // imports: **+ DialogPanelHost**, mechanism: provides the screen-space box the mobile talk panel portals into // imports: **with BUBBLE_BG** -> **without**, mechanism: questBg's ground is its own floor color (DOJO_FLOOR) now, so nothing in this file reads BUBBLE_BG // imports: **CHOICE_TAP_ATTR** -> **+ BUBBLE_BG**, mechanism: QUEST_BG ground color // imports: **+ BUBBLE_BOARDER, BUBBLE_BORDER_W**, mechanism: the border BGProps.border draws
+import { BUBBLE_BOARDER, BUBBLE_BORDER_W, CHOICE_TAP_ATTR, DialogPanelHost, SceneCamera } from "../Entity/dialogBubble" // imports: **+ SceneCamera**, mechanism: hands bubbles the camera for the phone greeting // imports: **+ DialogPanelHost**, mechanism: provides the screen-space box the mobile talk panel portals into // imports: **with BUBBLE_BG** -> **without**, mechanism: questBg's ground is its own floor color (DOJO_FLOOR) now, so nothing in this file reads BUBBLE_BG // imports: **CHOICE_TAP_ATTR** -> **+ BUBBLE_BG**, mechanism: QUEST_BG ground color // imports: **+ BUBBLE_BOARDER, BUBBLE_BORDER_W**, mechanism: the border BGProps.border draws
 import ObjectRenderer from "../Object/ObjectRenderer"
 import { HitBox, ObjectDef, PlacedObject, applyScale } from "../Object/gameObject"
 import { OBJECTS } from "../Object/objects"
@@ -472,6 +472,9 @@ const TALK_RANGE = 24 // world px around an NPC's body where its dialog shows
 
 const TALK_ZOOM = 3 // zoom while talking to an NPC
 const TALK_SETTLE_ZOOM = 0.05 // how close to TALK_ZOOM counts as zoomed in
+const PANEL_PUSH = 0.22 // share of the screen height the camera aims above the player while a phone panel (not an NPC talk) shows
+const TOP_PAD = 1_000 // world px the camera may show above the world's top while a panel shows; the top extension is this tall
+// PANEL_PUSH / TOP_PAD: **+**, reason: the quest ask panel covered the player and, near the top, the camera couldn't move up, mechanism: see pushY and the top clamp in the tick. 0.22 puts the player ~72% down the screen, under the panel's tail; TOP_PAD covers PANEL_PUSH at a phone's farthest zoom-out (0.22 x 874 / 0.28 ≈ 690)
 const TALK_SETTLE_DIST = 2 // world px: how close the camera must be to the NPC
 // a talk shows its first line only once the zoom and camera have (nearly)
 // arrived, so the lines start after the zoom-in like the spec says. The
@@ -587,7 +590,10 @@ export default function GameScene({ bgProps = TEMP_BG, player = TEST_PLAYER, sen
     const stickRef = useRef<{ x: number, y: number }>({ x: 0, y: 0 })
     const activeIdRef = useRef<number | null>(null)
     const [stick, setStick] = useState<Stick | null>(null)
-    const [panelHost, setPanelHost] = useState<HTMLDivElement | null>(null)
+    const [panelHost, setPanelHostState] = useState<HTMLDivElement | null>(null)
+    const panelHostRef = useRef<HTMLDivElement | null>(null)
+    const setPanelHost = (el: HTMLDivElement | null) => { panelHostRef.current = el; setPanelHostState(el) }
+    // panelHostRef: **none** -> **the same box as a ref**, mechanism: the rAF tick (set up once at mount) checks whether a panel is portaled in right now (childElementCount), to push the camera below it; see PANEL_PUSH
     // the screen-space box a phone's talk panel renders into (DialogPanelHost);
     // state, not a ref, so the world re-renders with it once it mounts
     const pointersRef = useRef<Map<number, { x: number, y: number }>>(new Map())
@@ -779,7 +785,11 @@ export default function GameScene({ bgProps = TEMP_BG, player = TEST_PLAYER, sen
 
             const view = viewPortRef.current
             const follow = 1 - Math.pow(1 - VIEWPORT_FOLLOW_RATE, dt * 60)
-            const focus = talkEnt ? { x: talkEnt.x ?? 0, y: (talkEnt.y ?? 0) - talkEnt.h } : cameraFocusRef.current?.() ?? ent // focus: **talking NPC, else player** -> **+ cameraFocus() before the player**, mechanism: see cameraFocusRef // target: **player** -> **talking NPC, else player**, reason: a selected NPC zooms in on it, mechanism: same easing, only the point it eases to changes; one body height up so the bubble above the head fits in the zoomed view too
+            const panelOpen = !!panelHostRef.current?.querySelector("[data-panel]") // check: **any child in the host** -> **a [data-panel] child**, reason: the phone greeting bubble portals there too and snapped the camera, mechanism: only the talk / quest panel carries data-panel
+            const pushY = panelOpen && !talkEnt ? PANEL_PUSH * sceneSizeRef.current.h / zoomRef.current : 0
+            // pushY: **none** -> **PANEL_PUSH of the screen (in world px) while a panel shows outside an NPC talk**, reason: the tile path's quest ask panel covered the player, mechanism: the camera aims that far above the player, so the player lands in the lower half under the panel; an NPC talk already frames its NPC below the panel (focus one body up at TALK_ZOOM), so it is left as is
+            const baseFocus = talkEnt ? { x: talkEnt.x ?? 0, y: (talkEnt.y ?? 0) - talkEnt.h } : cameraFocusRef.current?.() ?? ent
+            const focus = baseFocus && pushY ? { x: baseFocus.x ?? 0, y: (baseFocus.y ?? 0) - pushY } : baseFocus // focus: **talking NPC, else player** -> **+ cameraFocus() before the player**, mechanism: see cameraFocusRef // target: **player** -> **talking NPC, else player**, reason: a selected NPC zooms in on it, mechanism: same easing, only the point it eases to changes; one body height up so the bubble above the head fits in the zoomed view too
             if (talkEnt || !lookRef.current) {
                 view.x += ((focus?.x ?? view.x) - view.x) * follow
                 view.y += ((focus?.y ?? view.y) - view.y) * follow
@@ -806,7 +816,8 @@ export default function GameScene({ bgProps = TEMP_BG, player = TEST_PLAYER, sen
             const halfW = sceneSizeRef.current.w / 2 / zoom
             const halfH = sceneSizeRef.current.h / 2 / zoom
             view.x = bg.w <= halfW * 2 ? bg.w / 2 : Math.min(Math.max(view.x, halfW), bg.w - halfW)
-            view.y = bg.h <= halfH * 2 ? bg.h / 2 : Math.min(Math.max(view.y, halfH), bg.h - halfH)
+            const topRoom = panelOpen ? TOP_PAD : 0
+            view.y = bg.h <= halfH * 2 ? bg.h / 2 : Math.min(Math.max(view.y, halfH - topRoom), bg.h - halfH) // top clamp: **halfH** -> **halfH - TOP_PAD while a panel shows**, reason: next to the map's top edge the camera couldn't move up to clear the panel, mechanism: it may show up to TOP_PAD px above the world, which the top extension (see the world div) paints; with no panel the clamp is unchanged
             // halfW/halfH = half the visible area in world px (screen px / zoom).
             // Keeping the camera at least that far from each edge means the
             // screen never shows past the world; if the world is smaller than
@@ -816,7 +827,7 @@ export default function GameScene({ bgProps = TEMP_BG, player = TEST_PLAYER, sen
 
             if (tintEdges) {
                 const topY = view.y - halfH
-                const top = topY < 0 && typeof tintEdges === 'string' ? tintEdges : groundColorAt(bg, topY) // top: **groundColorAt always** -> **tintEdges' color while the top row is above the world**, reason: quests zoom out past their room, so the status bar showed the floor color over the cream around it, mechanism: topY < 0 = the screen's top row is outside the world, where the caller's own background shows
+                const top = topY < 0 && typeof tintEdges === 'string' ? tintEdges : groundColorAt(bg, Math.max(0, topY)) // y: **topY** -> **at least 0**, mechanism: above the world the top extension repeats row 0's ground, so the bar tint matches it instead of the base color // top: **groundColorAt always** -> **tintEdges' color while the top row is above the world**, reason: quests zoom out past their room, so the status bar showed the floor color over the cream around it, mechanism: topY < 0 = the screen's top row is outside the world, where the caller's own background shows
                 if (top !== edgeColorRef.current) {
                     edgeColorRef.current = top
                     document.documentElement.style.backgroundColor = top
@@ -1262,7 +1273,7 @@ export default function GameScene({ bgProps = TEMP_BG, player = TEST_PLAYER, sen
             style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', touchAction: 'none' }} // scene div: **no pointer handlers, no touchAction** -> **pinch handlers + touchAction none**, reason: MobileGameScene's wrapper merged in, mechanism: the stick overlay is a child now, so its pointer events bubble here for the pinch, and touch-action none stops the browser's own pan/zoom on any touch starting in the scene
         >
             {/* sceneRef: the box whose size the camera clamp measures */}
-            <DialogPanelHost.Provider value={panelHost}>
+            <DialogPanelHost.Provider value={panelHost}><SceneCamera.Provider value={{ x: viewPortRef.current.x, y: viewPortRef.current.y, zoom: zoomRef.current }}> {/* provider: **+ SceneCamera**, mechanism: the camera this frame (the scene re-renders each tick), read by the phone greeting bubble to place itself over its NPC */}
             <div
                 style={{
                     position: 'absolute',
@@ -1279,6 +1290,23 @@ export default function GameScene({ bgProps = TEMP_BG, player = TEST_PLAYER, sen
                     ...(bg.border && bg.borderTopColor && { borderTopColor: bg.borderTopColor }) // borderTopColor: **always BUBBLE_BOARDER** -> **bg.borderTopColor when set**, mechanism: spread after the shorthand so it wins for the top side only // border: **none** -> **bubble edge when bg.border**, mechanism: border-box keeps the div bg.w x bg.h, so world px and the clamp are unchanged
                 }}
             >
+                {!bg.border && (() => {
+                    const topSec = [...(bg.sections ?? [])].reverse().find(s => s.y <= 0 && s.y + s.h > 0 && s.x <= 0 && s.x + s.w >= bg.w)
+                    return (
+                        <div style={{
+                            position: 'absolute', left: 0, top: -TOP_PAD, width: bg.w, height: TOP_PAD, zIndex: 0, pointerEvents: 'none',
+                            backgroundColor: groundColorAt(bg, 0),
+                            ...(topSec?.tile && {
+                                backgroundImage: `url(${topSec.tile})`,
+                                backgroundRepeat: 'repeat',
+                                backgroundSize: SECTION_TILE_PX,
+                                backgroundPosition: `${topSec.tileX ?? 0}px ${TOP_PAD % SECTION_TILE_PX}px`,
+                                imageRendering: 'pixelated' as const,
+                            }),
+                        }} />
+                    )
+                })()}
+                {/* top extension: **none** -> **a TOP_PAD-tall strip above the world**, reason: when a panel pushes the camera above the map's top, the area past the edge was blank, mechanism: it repeats the ground at row 0 (its color, and its tile with the pattern offset by TOP_PAD so it runs on with no seam). Only seen while a panel shows, since the top clamp allows it only then. Skipped for bordered (quest) worlds, which frame their own room */}
                 {bg.sections?.map(sec => (
                     <div
                         key={sec.id}
@@ -1413,7 +1441,7 @@ export default function GameScene({ bgProps = TEMP_BG, player = TEST_PLAYER, sen
                     zIndex, since those are all <= bg.h. World px like the rest,
                     so it scales with the zoom */}
             </div>
-            </DialogPanelHost.Provider> {/* provider: **none** -> **DialogPanelHost around the world**, mechanism: an NPC's DialogBubble reads the host from it to portal its phone talk panel */}
+            </SceneCamera.Provider></DialogPanelHost.Provider> {/* provider: **none** -> **DialogPanelHost around the world**, mechanism: an NPC's DialogBubble reads the host from it to portal its phone talk panel */}
             <div ref={setPanelHost} style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none' }} />
             {/* panel host: a screen-space box over the whole scene, outside
                 the world's scale / translate, that a phone's talk panel
