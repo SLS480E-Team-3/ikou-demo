@@ -64,7 +64,7 @@ export default async function GameLevel({
         islandId,
         points: progress.current_points,
         quests: quests.map(q => ({ ...q, status: status.get(q.id) as 'done' | 'resume' | undefined })),
-        layout: await latestIslandFile(islandId) ?? undefined, // layout: **none** -> **newest saved version**, mechanism: /IslandEditor's <island>_ver<N>.json with the highest N; none saved = the islands.ts map as before
+        layout: await latestIslandFile(islandId).catch(() => null) ?? undefined, // catch: **none** -> **null on a storage error**, mechanism: listVersions retries and then throws now; the game keeps its old fallback (the islands.ts map) instead of an error page // layout: **none** -> **newest saved version**, mechanism: /IslandEditor's <island>_ver<N>.json with the highest N; none saved = the islands.ts map as before
     }
     return <IslandScene {...props} /> // render: **inline JSX** -> **<IslandScene>**, mechanism: the page stays a server component that only loads data; IslandScene ('use client') gets it as plain props and draws the scene and quest list
 }

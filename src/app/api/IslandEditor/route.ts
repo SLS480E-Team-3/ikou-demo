@@ -12,7 +12,13 @@ export async function GET(req: Request) {
         return NextResponse.json({ islands: data ?? [] })
     }
     if (!Number.isInteger(island)) return NextResponse.json({ error: 'bad island' }, { status: 400 })
-    if (!q.get('ver')) return NextResponse.json({ versions: await listVersions(island) })
+    if (!q.get('ver')) {
+        try {
+            return NextResponse.json({ versions: await listVersions(island) })
+        } catch (e) {
+            return NextResponse.json({ error: (e as Error).message }, { status: 500 })
+        }
+    } // versions: **always 200 (a storage error = [])** -> **500 with the error**, mechanism: listVersions throws now, and islandPreview / Game show "load failed" instead of quietly using the code map
     const file = await readIslandFile(island, Number(q.get('ver')))
     return file ? NextResponse.json({ file }) : NextResponse.json({ error: 'no such version' }, { status: 404 })
 }
