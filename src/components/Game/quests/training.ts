@@ -16,6 +16,10 @@ export type TrainingPhase = 'intro' | 'play1' | 'levelUp' | 'break' | 'play2' | 
 
 export const RYUUKO = 0
 export const ELENA = 1
+export const AGAIN = 1
+// the index of もういちど (level 1 again) in Ryuuko's level1-clear-again
+// choices in ryuuko.json: はい (0), もういちど (1), いいえ (2). Read by the
+// dodge and shoot hooks, whose cast is replayNpcs (npcs.ts)
 // NPC indices in questIslandNpcs(w, h, phase): Ryuuko is always index 0 and
 // Elena index 1 (only in 'success' / 'fail'), so talkRequest and onChoice's
 // npc argument can be compared against these
