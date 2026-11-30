@@ -956,7 +956,9 @@ export default function GameScene({ bgProps = TEMP_BG, player = TEST_PLAYER, sen
         const halfH = sceneSizeRef.current.h / 2 / zoomRef.current
         const fx = bg.w <= halfW * 2 ? bg.w / 2 : Math.min(Math.max(n.ent.x ?? 0, halfW), bg.w - halfW) // focus: **NPC head** -> **NPC head clamped like the camera**, reason: an NPC at the world edge never settled (seeded spots reach the edges), so its talk froze with no bubble, mechanism: the same clamp the tick applies to view, so the target is a point the camera can actually reach
         const fy = bg.h <= halfH * 2 ? bg.h / 2 : Math.min(Math.max((n.ent.y ?? 0) - n.ent.h, halfH), bg.h - halfH)
-        return Math.abs(zoomRef.current - TALK_ZOOM) < TALK_SETTLE_ZOOM &&
+        const fitZoom = fitWholeRef.current ? Math.min(sceneSizeRef.current.w / bg.w, sceneSizeRef.current.h / bg.h) : sceneSizeRef.current.w / bg.w
+        const talkZoom = Math.max(TALK_ZOOM, Math.min(fitZoom, ZOOM_MAX))
+        return Math.abs(zoomRef.current - talkZoom) < TALK_SETTLE_ZOOM && // zoom: **TALK_ZOOM** -> **talkZoom (TALK_ZOOM raised to the zoom-out floor)**, reason: /MobDev/QuestDoor froze on load with no bubble on a screen wider than ~560 px, mechanism: the door hall is 184 px wide, so the tick's floor (screen w / world w, capped at ZOOM_MAX) is above TALK_ZOOM and the zoom settles at 4, never within TALK_SETTLE_ZOOM of 3; the check now waits for the zoom the tick really eases to
             Math.hypot(view.x - fx, view.y - fy) < TALK_SETTLE_DIST
     }
     // true once the talk zoom-in has arrived: the zoom is at TALK_ZOOM and the
