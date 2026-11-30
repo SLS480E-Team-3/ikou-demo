@@ -1,7 +1,7 @@
 'use client'
 
-import { CSSProperties, ReactNode, useEffect, useReducer, useRef, useState } from "react"
-import GameScene, { DOJO_WALL, hallBg } from "../../scene/gameScene" // import: **questBg** -> **hallBg**, mechanism: the quest is a long hallway now, not the dojo room
+import { CSSProperties, ReactNode, useEffect, useMemo, useReducer, useRef, useState } from "react" // import: **+ useMemo**, mechanism: the start zoom request is built once per zoom
+import GameScene, { DOJO_WALL, ZOOM_DEF, hallBg } from "../../scene/gameScene" // import: **questBg** -> **hallBg**, mechanism: the quest is a long hallway now, not the dojo room
 import SprintHint from "../../hud/sprintHint"
 import { TrainingHud } from "../training"
 import { FEET_H, HALL_W, hallH, spawnSpot, useLeftRightTraining } from "./leftRightTraining"
@@ -23,6 +23,9 @@ const HP_COLOR = '#ff8a8a'
 const SIGN_TOP = 8 // top: **40** -> **8**, reason: the sign sat too low, over the doors, mechanism: screen px from the top edge
 const SIGN_W = 160
 // the word sign's distance from the screen top and its minimum width (screen px)
+const DOOR_ZOOM = 2.5
+// the highest zoom the hall starts at (a wide screen); a phone starts at
+// ZOOM_DEF as before, since its width-filling zoom (screen w / HALL_W) is lower
 const FLASH_MS = 300
 const FLASH_OPACITY = 0.6
 // same hp bar size / color / damage flash as dodgeQuestIsland.tsx (copied,
@@ -74,13 +77,16 @@ function Hud({ getHud, getFade, getSign }: { getHud: () => TrainingHud, getFade:
 // dodgeQuestIsland.tsx's HUD without the cyan timer strip: its own rAF
 // re-reads getHud() each frame for the damage flash and the hp bar
 
-function Training({ w, h, onLeave, sensitivity, tutorial, children }: { w: number, h: number, onLeave: () => void, sensitivity?: number, tutorial?: TutorialProps, children?: ReactNode }) { // props: **no tutorial** -> **tutorial?**, mechanism: passed on to useTutorial (seen / onSeen); undefined = no account, so Hiroko asks every time
+function Training({ w, h, zoom, onLeave, sensitivity, tutorial, children }: { w: number, h: number, zoom: number, onLeave: () => void, sensitivity?: number, tutorial?: TutorialProps, children?: ReactNode }) { // props: **no tutorial** -> **tutorial?**, mechanism: passed on to useTutorial (seen / onSeen); undefined = no account, so Hiroko asks every time
     const t = useLeftRightTraining({ w, h, onLeave })
     const tut = useTutorial('door', t.phase === 'intro', tutorial)
     const talk = useMergedTalk(t.talkRequest, tut.talkRequest)
     // Hiroko's tutorial is live only in 'intro'; talk is the one talkRequest
     // GameScene gets (the training's or Hiroko's, whichever changed last).
     // Both hooks run at the top level, never inside the JSX
+    const zoomRequest = useMemo(() => ({ zoom, key: 1 }), [zoom])
+    // the start zoom (see DOOR_ZOOM), sent once: GameScene's zoomRequest
+    // effect runs on mount, and the opening talk goes back to it when it ends
     const npcs = leftRightNpcs(w, h, t.phase, t.failAt)
     const cast = t.phase === 'intro' ? [...npcs, tut.hiroko((npcs[0].ent.x ?? 0) + HIROKO_DX, npcs[0].ent.y ?? 0)] : npcs
     // the cast from leftRightNpcs (moved out of the JSX); intro only: Hiroko
@@ -90,7 +96,7 @@ function Training({ w, h, onLeave, sensitivity, tutorial, children }: { w: numbe
     // useEffect(() => bgm ? playBgm(bgm) : undefined, [bgm]) // music: **on** -> **commented out**, reason: BGM and quest clear / fail music turned off for now, mechanism: uncomment to bring it back
     return (
         <>
-            <GameScene tintEdges={DOJO_WALL} /* tintEdges: **none** -> **DOJO_WALL**, reason: the status bar showed another scene's color (issue #13), mechanism: GameScene paints the page with the ground color at the screen top, or the wall brown that fills the box around the hall */ bgProps={hallBg(w, h, spawnSpot(w, h).y)} npcs={cast} feetH={FEET_H} onChoice={(n, c) => tut.onChoice(n, c) || t.onChoice(n, c)} onTalkEnd={n => tut.onTalkEnd(n) || t.onTalkEnd(n)} onTick={t.onTick} renderWorld={t.renderWorld} talkRequest={talk} moveRequest={t.moveRequest} playerLabel={t.playerLabel} sensitivity={sensitivity} /> {/* props: **npcs, t.onChoice, t.onTalkEnd, t.talkRequest** -> **cast with Hiroko, tut handlers first, merged talk**, mechanism: tut.onChoice / onTalkEnd return true when the event was Hiroko's, so || skips the training's (which would read npc 1 as Elena); talk carries whichever request changed last */}
+            <GameScene tintEdges={DOJO_WALL} /* tintEdges: **none** -> **DOJO_WALL**, reason: the status bar showed another scene's color (issue #13), mechanism: GameScene paints the page with the ground color at the screen top, or the wall brown that fills the box around the hall */ bgProps={hallBg(w, h, spawnSpot(w, h).y)} npcs={cast} feetH={FEET_H} onChoice={(n, c) => tut.onChoice(n, c) || t.onChoice(n, c)} onTalkEnd={n => tut.onTalkEnd(n) || t.onTalkEnd(n)} onTick={t.onTick} renderWorld={t.renderWorld} talkRequest={talk} moveRequest={t.moveRequest} playerLabel={t.playerLabel} sensitivity={sensitivity} zoomRequest={zoomRequest} fitWhole /> {/* zoom: **locked at 4 on a wide screen** -> **starts at DOOR_ZOOM, free to zoom out**, reason: on a laptop the hall was stuck zoomed all the way in, mechanism: without fitWhole the zoom-out floor is screen w / world w, and the hall is only 184 px wide, so the floor was above ZOOM_MAX; fitWhole lowers the floor to the whole-hall fit, and zoomRequest sets where it starts */} {/* props: **npcs, t.onChoice, t.onTalkEnd, t.talkRequest** -> **cast with Hiroko, tut handlers first, merged talk**, mechanism: tut.onChoice / onTalkEnd return true when the event was Hiroko's, so || skips the training's (which would read npc 1 as Elena); talk carries whichever request changed last */}
             <Hud getHud={t.getHud} getFade={t.getFade} getSign={t.getSign} />
             {(t.phase === 'play') && <SprintHint />} {/* hint: **none** -> **Shift sprint hint while playing**, reason: testers didn't know Shift moves at max speed, mechanism: SprintHint (bottom right, hidden on touch) mounts only during the run */}
             {(t.phase === 'success' || t.phase === 'again') && children}
@@ -105,14 +111,14 @@ function Training({ w, h, onLeave, sensitivity, tutorial, children }: { w: numbe
 
 export function LeftRightQuestIsland({ onLeave, sensitivity, tutorial, children }: { onLeave: () => void, sensitivity?: number, tutorial?: TutorialProps, children?: ReactNode }) { // props: **no tutorial** -> **tutorial?**, mechanism: passed through Training to useTutorial
     const boxRef = useRef<HTMLDivElement>(null)
-    const [size, setSize] = useState<{ w: number, h: number }>()
+    const [size, setSize] = useState<{ w: number, h: number, zoom: number }>()
     useEffect(() => { stopBgm() }, [])
     useEffect(() => {
-        setSize({ w: HALL_W, h: hallH() }) // size: **h x h (square)** -> **HALL_W x hallH()**, mechanism: the hall is only as wide as the doors, and short: CORRIDOR px from the spawn to the doors
+        setSize({ w: HALL_W, h: hallH(), zoom: Math.min(DOOR_ZOOM, Math.max(ZOOM_DEF, (boxRef.current?.clientWidth || window.innerWidth) / HALL_W)) }) // zoom: **none** -> **min(DOOR_ZOOM, max(ZOOM_DEF, screen w / HALL_W))**, mechanism: a phone keeps ZOOM_DEF (1.5, as before), a wider screen starts where the hall fills its width, up to DOOR_ZOOM // size: **h x h (square)** -> **HALL_W x hallH()**, mechanism: the hall is only as wide as the doors, and short: CORRIDOR px from the spawn to the doors
     }, [])
     return (
         <div ref={boxRef} style={{ position: 'relative', width: '100%', height: '100%', background: DOJO_WALL }}> {/* background: **BUBBLE_BG (cream)** -> **DOJO_WALL**, reason: the screen above and below the small room showed cream, mechanism: the same brown as the room's side walls, so the room sits in its walls */}
-            {size && <Training w={size.w} h={size.h} onLeave={onLeave} sensitivity={sensitivity} tutorial={tutorial}>{children}</Training>} {/* props: **no tutorial** -> **tutorial**, mechanism: Hiroko's seen / onSeen reach useTutorial */}
+            {size && <Training w={size.w} h={size.h} zoom={size.zoom} onLeave={onLeave} sensitivity={sensitivity} tutorial={tutorial}>{children}</Training>} {/* props: **no tutorial** -> **tutorial**, mechanism: Hiroko's seen / onSeen reach useTutorial */}
         </div>
     )
 }
