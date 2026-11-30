@@ -6,7 +6,7 @@ import GameScene, { questBg } from "../../scene/gameScene"
 import SprintHint from "../../hud/sprintHint"
 import { TrainingHud, useQuestZoom } from "../training"
 import { PLAYER_GAP, center, useDodgeTraining } from "./dodgeTraining"
-import { questIslandNpcs } from "../../npcs/npcs"
+import { dodgeNpcs } from "../../npcs/npcs" // import: **questIslandNpcs** -> **dodgeNpcs**, mechanism: the same cast, with Ryuuko's three-choice level-up offer (dg-level1-clear)
 import { BUBBLE_BG, BUBBLE_BOARDER, BUBBLE_BORDER_W } from "../../Entity/dialogBubble"
 import { stopBgm /* , QUEST_BGM, playBgm */ } from "../../Entity/voice"
 import { HIROKO_DX, useMergedTalk, useTutorial, type TutorialProps } from "../tutorial"
@@ -68,7 +68,7 @@ function Training({ w, h, onLeave, kana, sensitivity, tutorial, children }: { w:
     // GameScene gets (the training's or Hiroko's, whichever changed last).
     // Both hooks run at the top level, never inside the JSX
     const c = center(w, h)
-    const npcs = questIslandNpcs(w, h, t.phase, t.getHud().target, t.failedLevel).map(n => ({ ...n, ent: { ...n.ent, y: c.y } })) // args: **(w, h, phase)** -> **+ getHud().target**, mechanism: the level target kana, so Ryuuko's intro names it // args: **no failedLevel** -> **+ t.failedLevel**, mechanism: the lost level picks Ryuuko's and Elena's level<N>-fail lines
+    const npcs = dodgeNpcs(w, h, t.phase, t.getHud().target, t.failedLevel).map(n => ({ ...n, ent: { ...n.ent, y: c.y } })) // cast: **questIslandNpcs** -> **dodgeNpcs**, reason: between level 1 and 2 the player is also asked whether to do level 1 again, mechanism: in levelUp / break Ryuuko's choices are はい / もういちど / いいえ // args: **(w, h, phase)** -> **+ getHud().target**, mechanism: the level target kana, so Ryuuko's intro names it // args: **no failedLevel** -> **+ t.failedLevel**, mechanism: the lost level picks Ryuuko's and Elena's level<N>-fail lines
     // the shared cast moved to the center row: a shallow copy of each ent
     // with y = h / 2, so npcs.ts keeps its throwSpot y for the other quests.
     // x is untouched, so Ryuuko stays at w / 2 (+40 in fail) and Elena beside her
