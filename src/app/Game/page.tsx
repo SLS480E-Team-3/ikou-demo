@@ -1,5 +1,5 @@
 'use client'
-import GameScene from "@/components/Game/Scene/gameScene"; // import: **MobileGameScene** -> **GameScene**, mechanism: MobileGameScene was merged into GameScene, which now has the joystick and pinch built in
+import GameScene from "@/components/Game/scene/gameScene"; // import: **MobileGameScene** -> **GameScene**, mechanism: MobileGameScene was merged into GameScene, which now has the joystick and pinch built in
 
 export default function Game() {
     return (

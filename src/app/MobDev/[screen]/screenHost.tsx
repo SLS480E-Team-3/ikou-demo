@@ -5,7 +5,7 @@ import { ComponentType } from "react"
 import dynamic from "next/dynamic"
 import { useRouter, useSearchParams } from "next/navigation"
 import type { ScreenType } from "../screenTypes"
-import { isKosoadoGroup } from "@/components/Game/kosoado"
+import { isKosoadoGroup } from "@/components/Game/data/kosoado"
 
 type ScreenProps = { island: number, ver?: number, sensitivity?: number, group?: string, onLeave: () => void } // props: **+ group**, mechanism: ?group= picks QuestMatching's こそあど group // props: **+ ver**, mechanism: ?ver=N picks the saved island version GameScene shows
 
@@ -16,33 +16,33 @@ const Tint = ({ color }: { color: string }) => <style>{`html, body { background-
 // /MobDev list and form screens stay white
 
 const SCREENS: Record<ScreenType, ComponentType<ScreenProps>> = {
-    GameScene: dynamic(() => import("@/components/Game/Scene/islandPreview").then(m => {
+    GameScene: dynamic(() => import("@/components/Game/scene/islandPreview").then(m => {
         const C = m.default
         return ({ island, ver, sensitivity }: ScreenProps) => <C start={island} ver={ver} sensitivity={sensitivity} tint /> // ver: **none** -> **ver**, mechanism: passed to IslandPreview, which loads that <island>_ver<N>.json (newest when left out)
     }), { ssr: false }), // adapter: **Tint with islandBg(start island)** -> **IslandPreview tint prop**, reason: the strips kept the first island's color after prev / next, mechanism: IslandPreview tints with the island it is showing now
-    QuestDodge: dynamic(() => Promise.all([import("@/components/Game/Scene/dodgeQuestIsland"), import("@/components/Game/Entity/dialogBubble")]).then(([m, { BUBBLE_BG }]) => {
+    QuestDodge: dynamic(() => Promise.all([import("@/components/Game/quests/dodge/dodgeQuestIsland"), import("@/components/Game/Entity/dialogBubble")]).then(([m, { BUBBLE_BG }]) => {
         const C = m.DodgeQuestIsland
         return ({ sensitivity, onLeave }: ScreenProps) => <><Tint color={BUBBLE_BG} /><C sensitivity={sensitivity} onLeave={onLeave} /></>
     }), { ssr: false }), // adapter: **quest only** -> **+ Tint BUBBLE_BG**, mechanism: the quest island's cream fills the strips Safari leaves around the page
-    QuestShoot: dynamic(() => Promise.all([import("@/components/Game/Scene/shootQuestIsland"), import("@/components/Game/Entity/dialogBubble")]).then(([m, { BUBBLE_BG }]) => {
+    QuestShoot: dynamic(() => Promise.all([import("@/components/Game/quests/shoot/shootQuestIsland"), import("@/components/Game/Entity/dialogBubble")]).then(([m, { BUBBLE_BG }]) => {
         const C = m.ShootQuestIsland
         return ({ sensitivity, onLeave }: ScreenProps) => <><Tint color={BUBBLE_BG} /><C sensitivity={sensitivity} onLeave={onLeave} /></>
     }), { ssr: false }),
     // QuestShoot: the shooting quest (copied from ../ikko), same adapter as QuestDodge
-    QuestMatching: dynamic(() => Promise.all([import("@/components/Game/Scene/matchingQuestIsland"), import("@/components/Game/Entity/dialogBubble")]).then(([m, { BUBBLE_BG }]) => {
+    QuestMatching: dynamic(() => Promise.all([import("@/components/Game/quests/matching/matchingQuestIsland"), import("@/components/Game/Entity/dialogBubble")]).then(([m, { BUBBLE_BG }]) => {
         const C = m.MatchingQuestIsland
         return ({ sensitivity, group, onLeave }: ScreenProps) => <><Tint color={BUBBLE_BG} /><C group={isKosoadoGroup(group) ? group : undefined} sensitivity={sensitivity} onLeave={onLeave} /></>
     }), { ssr: false }), // group: **none (これ group)** -> **?group=pronoun|adnominal|adverb|naAdjective**, mechanism: a bad or missing value falls back to pronoun
     // QuestMatching: the matching quest prototype (issue #8), same adapter as QuestDodge
-    QuestInBetween: dynamic(() => Promise.all([import("@/components/Game/Scene/inBetweenQuestIsland"), import("@/components/Game/Entity/dialogBubble")]).then(([m, { BUBBLE_BG }]) => {
+    QuestInBetween: dynamic(() => Promise.all([import("@/components/Game/quests/inBetween/inBetweenQuestIsland"), import("@/components/Game/Entity/dialogBubble")]).then(([m, { BUBBLE_BG }]) => {
         const C = m.InBetweenQuestIsland
         return ({ sensitivity, onLeave }: ScreenProps) => <><Tint color={BUBBLE_BG} /><C sensitivity={sensitivity} onLeave={onLeave} /></>
     }), { ssr: false }),
-    QuestBridge: dynamic(() => Promise.all([import("@/components/Game/Scene/bridgeQuestIsland"), import("@/components/Game/Entity/dialogBubble")]).then(([m, { BUBBLE_BG }]) => {
+    QuestBridge: dynamic(() => Promise.all([import("@/components/Game/quests/bridge/bridgeQuestIsland"), import("@/components/Game/Entity/dialogBubble")]).then(([m, { BUBBLE_BG }]) => {
         const C = m.BridgeQuestIsland
         return ({ sensitivity, group, onLeave }: ScreenProps) => <><Tint color={BUBBLE_BG} /><C group={isKosoadoGroup(group) ? group : undefined} sensitivity={sensitivity} onLeave={onLeave} /></>
     }), { ssr: false }),
-    QuestDoor: dynamic(() => Promise.all([import("@/components/Game/Scene/leftRightQuestIsland"), import("@/components/Game/Scene/gameScene")]).then(([m, { DOJO_WALL }]) => {
+    QuestDoor: dynamic(() => Promise.all([import("@/components/Game/quests/leftRight/leftRightQuestIsland"), import("@/components/Game/scene/gameScene")]).then(([m, { DOJO_WALL }]) => {
         const C = m.LeftRightQuestIsland
         return ({ sensitivity, onLeave }: ScreenProps) => <><Tint color={DOJO_WALL} /><C sensitivity={sensitivity} onLeave={onLeave} /></>
     }), { ssr: false }),

@@ -1,6 +1,6 @@
 import type { Interaction, PlacedObject } from "../Object/gameObject"
 import { OBJECTS } from "../Object/objects"
-import { BG_H, BG_W } from "../Scene/gameScene" // imports: **none** -> **BG_W, BG_H**, mechanism: the tower is placed relative to the world center
+import { BG_H, BG_W } from "../scene/gameScene" // imports: **none** -> **BG_W, BG_H**, mechanism: the tower is placed relative to the world center
 
 const place = (id: string, def: string, dx: number, dy: number, scale = 1, interaction?: Interaction): PlacedObject => {
     const { w, h } = OBJECTS[def].sprite
@@ -65,7 +65,7 @@ export const ISLAND_1: PlacedObject[] = [ // island: **2 (ISLAND_2)** -> **1 (IS
 ] // ground plants: **none** -> **three scatter() calls**, mechanism: the sections are flat colors now, so four small walk-through plants per section are spread over each band in place of a texture. Each rectangle sits 40 px inside its section so no plant's base crosses a border; the beach is the tallest band, so it gets 12, the others 6 (one or two in a phone view)
 // amount and size: **32 / 18 / 18 plants at scale 0.2, 26 props** -> **12 / 6 / 6 plants at scale 0.12, 21 props**, mechanism: the island was crowded and the small things were too large. scatter()'s default scale is 0.12 (a plant is about 31 world px wide, was 51); coconut, apple and banana are 0.12, flower and mushroom 0.15, rock 0.3, fire 0.2; one repeat each of palm-tree, coconut, tree, flower and rock is removed. Every word still has its signed first placement
 // props: **21, with coconut, apple, flower and banana** -> **13**, mechanism: the two placements of each of the four are removed (and their catalog entries in objects.ts); the beach keeps the palm trees, the forest the trees and mushrooms
-// island 1's map, the tropical-island scene (docs/scenes/tropical-island.md).
+// island 1's map, the tropical-island scene (.okf/architecture/scenes/tropical-island.md).
 // Each object stands inside its ground section (ISLAND_SECTIONS[1] in
 // gameScene.tsx): beach around and below the spawn, forest above it, volcano
 // at the top. The column 100 px either side of the spawn's x is left clear
@@ -91,7 +91,7 @@ export const ISLAND_2: PlacedObject[] = [
     ...scatter('meadow-k-plant', ['grass-tuft', 'clover', 'fern', 'small-bush'], { dx: -660, dy: -360, w: 1320, h: 920 }, 10, 88),
     ...scatter('beach-k-plant', ['seashell', 'starfish', 'seashell', 'starfish'], { dx: -660, dy: 640, w: 1320, h: 20 }, 3, 99),
 ]
-// island 2's map, the こそあど meadow (docs/scenes/kosoado-meadow.md). The
+// island 2's map, the こそあど meadow (.okf/architecture/scenes/kosoado-meadow.md). The
 // vision wants it "very open and grassy" so the player can tell what is
 // near them (こ), near the listener (そ) and far from both (あ): only four
 // signed props stand in the meadow, spread at different distances from the
@@ -134,7 +134,7 @@ export const ISLAND_3: PlacedObject[] = [
     ...scatter('bank-3-plant', ['pebbles', 'driftwood', 'pebbles', 'driftwood'], { dx: -660, dy: 640, w: 1320, h: 20 }, 3, 66),
 ]
 // island 3's map, the forest-island scene copied as-is from ../ikko's
-// ISLAND_3 (docs/scenes/forest-island.md): the vision's "lot of trees"
+// ISLAND_3 (.okf/architecture/scenes/forest-island.md): the vision's "lot of trees"
 // island for the particles に / で. Every sprite was already in public/img
 
 export const ISLAND_4: PlacedObject[] = [
@@ -162,7 +162,7 @@ export const ISLAND_4: PlacedObject[] = [
     ...scatter('town-4-plant', ['pebbles', 'grass-tuft', 'pebbles', 'clover'], { dx: -660, dy: -440, w: 1320, h: 800 }, 6, 122),
     ...scatter('pier-4-plant', ['driftwood', 'pebbles', 'driftwood', 'seashell'], { dx: -660, dy: 440, w: 1320, h: 160 }, 3, 133),
 ]
-// island 4's map, the port town (docs/scenes/port-town.md) the vision picks
+// island 4's map, the port town (.okf/architecture/scenes/port-town.md) the vision picks
 // for は / が and basic phrases: houses and shops in two rows on the
 // streets, cargo piles between them, a fish stall on the pier and boats in
 // the harbor. The street 100 px either side of the spawn's x stays open from
@@ -183,7 +183,7 @@ export const ISLAND_5: PlacedObject[] = [
     ...scatter('volcano-5-plant', ['dry-grass', 'dead-twig', 'ember', 'pebbles'], { dx: -660, dy: -960, w: 1320, h: 1600 }, 12, 144),
 ]
 // island 5's map, the final-boss lair on ../ikko's volcano scene
-// (docs/scenes/volcano.md): a placeholder until the boss is planned. The
+// (.okf/architecture/scenes/volcano.md): a placeholder until the boss is planned. The
 // big volcano straight up from the spawn is where the boss will wait; lava,
 // fire and rocks fill the rest, all reused sprites
 export const ISLAND_6: PlacedObject[] = [

@@ -1,6 +1,6 @@
 import type { ObjectDef, PlacedObject } from "../Object/gameObject"
 import { OBJECTS } from "../Object/objects"
-import { BG_COLOR, BG_H, BG_W, ISLAND_BG, ISLAND_SECTIONS, islandBg, type BGProps, type BgSection } from "../Scene/gameScene"
+import { BG_COLOR, BG_H, BG_W, ISLAND_BG, ISLAND_SECTIONS, islandBg, type BGProps, type BgSection } from "../scene/gameScene"
 import { ISLAND_MAPS } from "."
 import { ISLAND_NPCS } from "../npcs"
 
@@ -13,7 +13,7 @@ export type FileSection = {
     solid?: boolean,
     wave?: boolean,
 }
-// one ground band of a saved island (docs/island-editor.spec.json F-4), top
+// one ground band of a saved island (docs/specs/island-editor.spec.json F-4), top
 // to bottom. start left out = 0 for the first band, else the end of the band
 // above. separator = the y of the dithered border line to the band above;
 // left out = start. solid / wave are the same flags as BgSection (the ocean

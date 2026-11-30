@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react" // imports: **useEffect, useState** -> **+ createContext, useContext**, mechanism: DialogPanelHost hands the bubble the screen-space box its mobile panel portals into
 import { createPortal } from "react-dom" // imports: **+ createPortal**, mechanism: the mobile panel renders into GameScene's screen-space host, outside the zoomed world
-import KeyHintButton, { KeyHintProps } from "./keyHintButton" // import: **none** -> **KeyHintButton**, reason: testers didn't know Space advances a talk, mechanism: drawn on the bubble's corner when hint is set
+import KeyHintButton, { KeyHintProps } from "../hud/keyHintButton" // import: **none** -> **KeyHintButton**, reason: testers didn't know Space advances a talk, mechanism: drawn on the bubble's corner when hint is set
 import { playLine, stopLine } from "./voice" // import: **speech (speakJa / stopSpeech)** -> **voice (playLine / stopLine)**, reason: lines play recorded mp3s now
 
 export type Condition =
@@ -13,7 +13,7 @@ export type Condition =
     | 'br-intro' // labels: **+ br-intro**, reason: the bridge quest explains its own rule, mechanism: Ryuuko's talk before the run; its verdicts reuse mt-correct / mt-wrong
     | 'ib-intro' // labels: **+ ib-intro**, reason: the in-between quest (issue #12) explains its own rule, mechanism: Ryuuko's talk before the run; its verdicts reuse mt-correct / mt-wrong
     | `tut-${'ask' | 'bye'}` | // tut types: **+ 'particle'**, mechanism: Hiroko's tutorial for island 3's particle quest
-    `tut-${'original' | 'dodge' | 'shoot' | 'door' | 'particle' | 'matching' | 'inbetween' | 'bridge'}-${'touch' | 'keys'}` // tut types: **+ 'bridge'**, mechanism: Hiroko's tutorial for the bridge quest // tut types: **+ 'matching', 'inbetween'**, mechanism: Hiroko's tutorials for the こそあど matching quest (#8) and the in-between quest (#12) // labels: **+ tut-...**, reason: Hiroko's quest tutorials (docs/quest-tutorials.spec.json), mechanism: tut-ask is her first-time question, tut-bye her hand-off to Ryuuko, tut-<quest>-<touch|keys> the tutorial for one quest type and device // labels: **+ lr-...** , reason: the Left or Right quest (docs/left-or-right.spec.json) has its own lines, mechanism: lr-intro / lr-clear / lr-fail are NPC talks (sceneDialog), lr-word / lr-correct / lr-wrong are read by the quest hook and shown on its sign
+    `tut-${'original' | 'dodge' | 'shoot' | 'door' | 'particle' | 'matching' | 'inbetween' | 'bridge'}-${'touch' | 'keys'}` // tut types: **+ 'bridge'**, mechanism: Hiroko's tutorial for the bridge quest // tut types: **+ 'matching', 'inbetween'**, mechanism: Hiroko's tutorials for the こそあど matching quest (#8) and the in-between quest (#12) // labels: **+ tut-...**, reason: Hiroko's quest tutorials (docs/specs/quest-tutorials.spec.json), mechanism: tut-ask is her first-time question, tut-bye her hand-off to Ryuuko, tut-<quest>-<touch|keys> the tutorial for one quest type and device // labels: **+ lr-...** , reason: the Left or Right quest (docs/specs/left-or-right.spec.json) has its own lines, mechanism: lr-intro / lr-clear / lr-fail are NPC talks (sceneDialog), lr-word / lr-correct / lr-wrong are read by the quest hook and shown on its sign
 // when a Dialog is said. Island NPCs use the first five (picked by
 // pickDialog in npcRenderer.tsx). The Quest Island uses 'quest' (before the
 // quest), 'retry' and the level labels: level1-start, level2-clear,
@@ -303,7 +303,7 @@ export default function DialogBubble({ x, y = 0, h, dialogs, tapId, audio, choic
     // screen px in GameScene's host instead of over the NPC. It spans the
     // scene's width minus PANEL_MARGIN and runs from the safe area's top to
     // the middle of the screen (absolute, never fixed, so Safari's bar tint
-    // isn't frozen; docs/home-screen-app.md). data-npc stays on it, so a tap
+    // isn't frozen; .okf/decisions/home-screen-app.md). data-npc stays on it, so a tap
     // anywhere on the panel advances the talk, and the choices keep
     // CHOICE_TAP_ATTR; GameScene finds both by rect inside its own div,
     // where the portal's host lives

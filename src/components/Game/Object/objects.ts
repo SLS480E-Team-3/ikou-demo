@@ -46,7 +46,7 @@ export const OBJECTS: Record<string, ObjectDef> = {
     fire: {
         sprite: { src: '/img/fire.webp', w: 256, h: 216, alt: 'fire' }, // h: **344** -> **216**, mechanism: remade with the new sprite.py prompt; size as printed by sprite.py
     },
-    // the tropical-island props (docs/scenes/tropical-island.md), each made
+    // the tropical-island props (.okf/architecture/scenes/tropical-island.md), each made
     // by python/sprite.py `make` as a 64 px wide sprite drawn 4x. mushroom
     // and fire have no hitBox, so the player walks through them; their sign
     // shows when the player overlaps the sprite. palm-tree and rock keep the printed hitBox (the base).
@@ -99,7 +99,7 @@ export const OBJECTS: Record<string, ObjectDef> = {
         sprite: { src: '/img/boat.webp', w: 256, h: 288, alt: 'boat' },
         hitBox: { x: 32, y: 192, w: 192, h: 96 },
     },
-    // the forest-island props (docs/scenes/forest-island.md), each made by
+    // the forest-island props (.okf/architecture/scenes/forest-island.md), each made by
     // python/sprite.py `make <key> --ref output/refs/<key>.png` (pixabay
     // references) as a 32 px wide sprite drawn 8x. The blocking props keep
     // the printed hitBox (the bottom 20% at the width of the base), except

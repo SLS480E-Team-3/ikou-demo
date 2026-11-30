@@ -3,8 +3,8 @@
 
 import EntityRenderer, { ENT_H, ENT_W } from "@/components/Game/Entity/entityRenderer"
 import NPCRenderer from "@/components/Game/Entity/npcRenderer"
-import KeyHintButton from "@/components/Game/Entity/keyHintButton"
-import SprintHint from "@/components/Game/Scene/sprintHint"
+import KeyHintButton from "@/components/Game/hud/keyHintButton"
+import SprintHint from "@/components/Game/hud/sprintHint"
 import { ISLAND_1_NPC } from "@/components/Game/npcs/npcs"
 
 export default function BubblePreview() {

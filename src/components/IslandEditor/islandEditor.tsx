@@ -230,7 +230,7 @@ export default function IslandEditor() {
         </div>
     )
 }
-// /IslandEditor (docs/island-editor.spec.json): top bar = island + version
+// /IslandEditor (docs/specs/island-editor.spec.json): top bar = island + version
 // picker, undo / redo, save, phone-view switch; below it the asset box,
 // the island canvas and the side panels. Laid out for a desktop browser;
 // the phone view swaps the three columns for the phone frame

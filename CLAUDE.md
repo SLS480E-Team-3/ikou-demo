@@ -4,9 +4,11 @@
 
 A Japanese-learning web app for English speakers who are just starting to learn Japanese. Built for SLS480E Team 3.
 
-- **Primary platform: mobile web, played as a Home Screen app.** Design and build mobile-first — that's the main target for v1. The game is added to the iPhone Home Screen and launched full screen (no Safari bars); see [docs/home-screen-app.md](docs/home-screen-app.md) for the setup and the layout rules (safe-area insets, no edge-touching fixed elements).
+- **Primary platform: mobile web, played as a Home Screen app.** Design and build mobile-first — that's the main target for v1. The game is added to the iPhone Home Screen and launched full screen (no Safari bars); see [.okf/decisions/home-screen-app.md](.okf/decisions/home-screen-app.md) for the setup and the layout rules (safe-area insets, no edge-touching fixed elements).
 - **Secondary platform: laptop/desktop web.** Comes later, as a responsive extension of the mobile experience, not a separate build.
 - **Audience: absolute beginners.** English speakers with little to no prior Japanese. Favor plain language, romaji/furigana support, and gentle onboarding over assuming any existing kana/kanji literacy.
+
+Project knowledge lives in .okf/. Read .okf/index.md first.
 
 ## Stack
 
@@ -77,13 +79,13 @@ files that are development purposes should have 'DEV' in the first line
 
 ## Dialog Generation
 
-For NPC dialog or voice work, read `docs/dialogs-and-voice.md` first, then follow the section that matches the request:
+For NPC dialog or voice work, read `.okf/playbooks/dialogs-and-voice.md` first, then follow the section that matches the request:
 
 | Request | Section |
 |---|---|
-| New character voice | [Creating New Voice](docs/dialogs-and-voice.md#creating-new-voice) |
-| New or edited NPC lines | `/make-dialog <npc>` skill, [Scripting](docs/dialogs-and-voice.md#scripting) |
-| Generate audio for lines | [Speech Generation](docs/dialogs-and-voice.md#speech-generation) |
+| New character voice | [Creating New Voice](.okf/playbooks/dialogs-and-voice.md#creating-new-voice) |
+| New or edited NPC lines | `/make-dialog <npc>` skill, [Scripting](.okf/playbooks/dialogs-and-voice.md#scripting) |
+| Generate audio for lines | [Speech Generation](.okf/playbooks/dialogs-and-voice.md#speech-generation) |
 
 A new NPC usually needs all three, in the order: voice → scripting → speech generation.
 
@@ -91,4 +93,4 @@ An NPC's lines live in one file, `src/components/Game/npcs/dialogs/<npc>.json`; 
 
 ## SQL
 
-Until deploy, every SQL query the user has to run in Supabase (schema changes, seed rows, fixes) is also appended to `docs/SQL-query.md`, in the order it should be run. Giving the SQL in chat alone is not enough. and specify with title.
+Until deploy, every SQL query the user has to run in Supabase (schema changes, seed rows, fixes) is also appended to `docs/sql/SQL-query.md`, in the order it should be run. Giving the SQL in chat alone is not enough. and specify with title.

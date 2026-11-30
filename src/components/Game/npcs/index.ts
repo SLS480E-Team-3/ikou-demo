@@ -1,6 +1,6 @@
 import type { NPCProps } from "../Entity/npcRenderer"
 import { ENT_H, ENT_W } from "../Entity/entityRenderer"
-import { BG_H, BG_W, ISLAND_COUNT, objectHitBoxes } from "../Scene/gameScene"
+import { BG_H, BG_W, ISLAND_COUNT, objectHitBoxes } from "../scene/gameScene"
 import { ISLAND_MAPS } from "../islands"
 import { ISLAND_1_NPC } from "./npcs"
 

@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation"
-import QuestScene, { type QuestSceneProps } from "@/components/Game/Scene/QuestScene"
+import QuestScene, { type QuestSceneProps } from "@/components/Game/scene/QuestScene"
 import { adminClient, serverClient } from "@/utils/supabase"
-import { groupOf } from "@/components/Game/kosoado" // imports: **+ groupOf**, mechanism: a matching quest's target group
+import { groupOf } from "@/components/Game/data/kosoado" // imports: **+ groupOf**, mechanism: a matching quest's target group
 import { islandQuestType } from "@/utils/islands" // imports: **none** -> **islandQuestType**, mechanism: which quest type this island runs
 
 export default async function QuestPage({ // name: **QuestScene** -> **QuestPage**, mechanism: frees the name for the imported QuestScene component this page now renders
