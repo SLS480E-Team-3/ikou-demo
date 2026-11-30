@@ -5,7 +5,7 @@ import CharBlock, { CHAR_BLOCK_SIZE, TargetBubble } from "@/components/Game/Enti
 import { dialogUrl, playLine, playSfx, preloadClips } from "@/components/Game/Entity/voice" // import: **no preloadClips** -> **+ preloadClips**, mechanism: startLevel decodes the catch sounds ahead of time
 import { ENT_H } from "@/components/Game/Entity/entityRenderer"
 import { overlaps, type PlayerBox } from "../../scene/gameScene"
-import { ELENA, RYUUKO, ROMAJI, levelsFor, type TrainingHud, type TrainingPhase } from "../training"
+import { AGAIN, ELENA, RYUUKO, ROMAJI, levelsFor, type TrainingHud, type TrainingPhase } from "../training"
 // a copy of training.ts's useTraining for the dodging quest: Ryuuko stands
 // in the middle and doesn't throw, there's no wall, and blocks fly in from
 // all 4 edges. training.ts itself is untouched; its exported pieces are reused
@@ -25,10 +25,6 @@ const SPREAD = Math.PI / 4
 const TARGET_CHANCE = 0.4
 // copied from training.ts (not exported there): 60s per level, 10 catches to
 // clear, 10 hp, the damage sound, ±45° throw spread, 40% target share
-
-const AGAIN = 1
-// the index of もういちど (level 1 again) in Ryuuko's dg-level1-clear
-// choices in ryuuko.json: はい (0), もういちど (1), いいえ (2)
 
 const EDGE_ANGLES = [Math.PI / 2, -Math.PI / 2, 0, Math.PI]
 // the inward direction for each edge, in the order top, bottom, left, right.
@@ -165,7 +161,7 @@ export function useDodgeTraining({ w, h, onLeave, kana = 'あ' }: { w: number, h
         if (npc === RYUUKO && (p === 'levelUp' || p === 'break') && choice === AGAIN) {
             startLevel(0)
             return
-        } // もういちど: **no such choice (はい / いいえ only)** -> **level 1 again**, reason: between level 1 and 2 the player is also asked whether to do level 1 again, mechanism: the middle choice of dg-level1-clear restarts level 1 with startLevel(0) (counters reset, player placed below Ryuuko); clearing it comes back to this same offer
+        } // もういちど: **no such choice (はい / いいえ only)** -> **level 1 again**, reason: between level 1 and 2 the player is also asked whether to do level 1 again, mechanism: the middle choice of level1-clear-again (AGAIN, training.ts) restarts level 1 with startLevel(0) (counters reset, player placed below Ryuuko); clearing it comes back to this same offer
         if (choice !== 0) {
             if (npc === ELENA && p === 'success') setPhase('again')
             else if (npc === RYUUKO && p === 'levelUp') { setPhase('break'); talkTo(ELENA) }
@@ -181,7 +177,7 @@ export function useDodgeTraining({ w, h, onLeave, kana = 'あ' }: { w: number, h
     // the same dialog flow as useTraining: in 'again' Ryuuko's choice index is
     // the level; はい to Ryuuko starts / continues / retries, はい to Elena
     // leaves; いいえ moves success -> again and levelUp -> break. Between the
-// levels Ryuuko has three choices (dodgeNpcs): はい, もういちど, いいえ
+// levels Ryuuko has three choices (replayNpcs): はい, もういちど, いいえ
 
     const onTalkEnd = useCallback((npc: number) => {
         if (npc === RYUUKO && phaseRef.current === 'success') setPhase('again')

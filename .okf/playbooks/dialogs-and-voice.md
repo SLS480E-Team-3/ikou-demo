@@ -155,7 +155,7 @@ Lines are not written in `npcs.ts`.
 | `level<N>-start` | — | Level N is running (`play1`, `play2`) |
 | `level<N>-clear` | — | Level N is cleared (`levelUp` / `break` for N = 1, `success` for N = 2) |
 | `level<N>-fail` | — | Level N failed (`fail`) |
-| `dg-level1-clear` | — | Dodge quest only: Ryuuko's `level1-clear` lines with three choices, はい (level 2) / もういちど (level 1 again) / いいえ (`dodgeNpcs` in `npcs.ts`; the index of もういちど is `AGAIN` in `dodgeTraining.ts`) |
+| `level1-clear-again` | — | Dodge and shoot quests: Ryuuko's `level1-clear` lines with three choices, はい (level 2) / もういちど (level 1 again) / いいえ (`replayNpcs` in `npcs.ts`; the index of もういちど is `AGAIN` in `training.ts`) |
 | `retry` | — | After the last level: the replay offer (`again`) |
 | `lr-intro` | — | Left or Right quest: Ryuuko's rules + start offer (`intro`, `again`) |
 | `lr-word` | — | Left or Right: read when a word appears, `{target}` = the verb (shown on the sign, not a bubble) |

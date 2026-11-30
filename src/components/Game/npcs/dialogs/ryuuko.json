@@ -68,7 +68,7 @@
       ]
     },
     {
-      "condition": "dg-level1-clear",
+      "condition": "level1-clear-again",
       "choices": [
         ["はい", "Yes"],
         ["もういちど", "Level 1 again"],

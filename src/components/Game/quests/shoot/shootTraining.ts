@@ -6,7 +6,7 @@ import { dialogUrl, playLine, playSfx, preloadClips } from "@/components/Game/En
 import { BUBBLE_BOARDER, BUBBLE_BORDER_W } from "@/components/Game/Entity/dialogBubble"
 import { ENT_H, ENT_W } from "@/components/Game/Entity/entityRenderer"
 import { overlaps, type PlayerBox } from "../../scene/gameScene"
-import { ELENA, RYUUKO, ROMAJI, levelsFor, playSpot, throwSpot, type TrainingHud, type TrainingPhase } from "../training"
+import { AGAIN, ELENA, RYUUKO, ROMAJI, levelsFor, playSpot, throwSpot, type TrainingHud, type TrainingPhase } from "../training"
 // a copy of training.ts's useTraining with shooting added. The pieces
 // training.ts exports (phases, NPC indices, spots, levels, romaji, hud type)
 // are imported so both trainings stay in step; training.ts itself is untouched
@@ -224,6 +224,10 @@ export function useShootTraining({ w, h, onLeave, kana = 'あ' }: { w: number, h
             if (choice < levelsRef.current.length) startLevel(choice as 0 | 1)
             return
         }
+        if (npc === RYUUKO && (p === 'levelUp' || p === 'break') && choice === AGAIN) {
+            startLevel(0)
+            return
+        } // もういちど: **no such choice (はい / いいえ only)** -> **level 1 again**, reason: between level 1 and 2 the player is also asked whether to do level 1 again, mechanism: the middle choice of level1-clear-again (AGAIN, training.ts) restarts level 1 with startLevel(0); clearing it comes back to this same offer
         if (choice !== 0) {
             if (npc === ELENA && p === 'success') setPhase('again')
             else if (npc === RYUUKO && p === 'levelUp') { setPhase('break'); talkTo(ELENA) }
@@ -236,7 +240,8 @@ export function useShootTraining({ w, h, onLeave, kana = 'あ' }: { w: number, h
         }
         else if (npc === ELENA && (p === 'fail' || p === 'success' || p === 'again' || p === 'break')) onLeaveRef.current?.()
     }, [startLevel, setPhase, talkTo])
-    // Ryuuko / Elena's choices, unchanged from useTraining
+    // Ryuuko / Elena's choices as in useTraining, plus もういちど between the
+    // levels (replayNpcs gives Ryuuko three choices there)
 
     const onTalkEnd = useCallback((npc: number) => {
         if (npc === RYUUKO && phaseRef.current === 'success') setPhase('again')

@@ -10,7 +10,7 @@ export type Condition =
     | `level${number}-${'start' | 'clear' | 'fail'}`
     | `lr-${'intro' | 'word' | 'correct' | 'wrong' | 'clear' | 'fail'}`
     | `mt-${'intro' | 'correct' | 'wrong'}` // labels: **+ mt-...**, reason: the matching quest (issue #8) has its own lines, mechanism: mt-intro is Ryuuko's talk before the run, mt-correct / mt-wrong are read by matchingTraining.ts and shown in her bubble
-    | 'dg-level1-clear' // labels: **+ dg-level1-clear**, reason: the dodge quest also offers level 1 again between its levels, mechanism: Ryuuko's level1-clear lines with a third choice (もういちど), used by dodgeNpcs only
+    | 'level1-clear-again' // label: **'dg-level1-clear'** -> **'level1-clear-again'**, reason: the shoot quest uses it too, mechanism: same entry, named for what it offers instead of for the dodge quest // labels: **+ dg-level1-clear**, reason: the dodge quest also offers level 1 again between its levels, mechanism: Ryuuko's level1-clear lines with a third choice (もういちど), used by replayNpcs
     | 'br-intro' // labels: **+ br-intro**, reason: the bridge quest explains its own rule, mechanism: Ryuuko's talk before the run; its verdicts reuse mt-correct / mt-wrong
     | 'ib-intro' // labels: **+ ib-intro**, reason: the in-between quest (issue #12) explains its own rule, mechanism: Ryuuko's talk before the run; its verdicts reuse mt-correct / mt-wrong
     | `tut-${'ask' | 'bye'}` | // tut types: **+ 'particle'**, mechanism: Hiroko's tutorial for island 3's particle quest

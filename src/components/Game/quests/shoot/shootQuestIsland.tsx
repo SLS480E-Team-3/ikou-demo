@@ -6,7 +6,7 @@ import GameScene, { questBg } from "../../scene/gameScene"
 import SprintHint from "../../hud/sprintHint"
 import { TrainingHud, useQuestZoom } from "../training"
 import { AMMO_MAX, RYUUKO_W, RYUUKO_H, useShootTraining } from "./shootTraining" // imports: **useShootTraining** -> **+ RYUUKO_W, RYUUKO_H**, mechanism: her 1.5x size
-import { questIslandNpcs } from "../../npcs/npcs"
+import { replayNpcs } from "../../npcs/npcs" // import: **questIslandNpcs** -> **replayNpcs**, reason: between level 1 and 2 the player is also asked whether to do level 1 again, mechanism: the same cast; in levelUp / break Ryuuko's choices are はい / もういちど / いいえ (level1-clear-again)
 import { BUBBLE_BG } from "../../Entity/dialogBubble" // imports: **BUBBLE_BG, BUBBLE_BOARDER, BUBBLE_BORDER_W** -> **BUBBLE_BG**, mechanism: they styled the hp Bar, which is hearts now
 import { stopBgm /* , QUEST_BGM, playBgm */ } from "../../Entity/voice"
 import { HIROKO_DX, useMergedTalk, useTutorial, type TutorialProps } from "../tutorial"
@@ -85,7 +85,7 @@ function Training({ w, h, onLeave, kana, sensitivity, tutorial, children }: { w:
     // Hiroko's tutorial is live only in 'intro'; talk is the one talkRequest
     // GameScene gets (the training's or Hiroko's, whichever changed last).
     // Both hooks run at the top level, never inside the JSX
-    const npcs = questIslandNpcs(w, h, t.phase, t.getHud().target, t.failedLevel).map((n, i) => {
+    const npcs = replayNpcs(w, h, t.phase, t.getHud().target, t.failedLevel).map((n, i) => {
         if (i !== 0) return n
         const x = n.ent.x
         return { ...n, ent: { ...n.ent, w: RYUUKO_W, h: RYUUKO_H, get x() { return t.getRyuukoX() ?? x } } }
