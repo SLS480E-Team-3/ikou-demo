@@ -125,6 +125,16 @@ export const questIslandNpcs = (w: number, h: number, phase: TrainingPhase, targ
 // stands 60 px right of Ryuuko. Choices: Ryuuko はい starts / retries a
 // level, Elena はい leaves the quest island, いいえ ends the talk
 
+export const dodgeNpcs = (w: number, h: number, phase: TrainingPhase, target?: string, failedLevel = 0): NPCProps[] => {
+    const npcs = questIslandNpcs(w, h, phase, target, failedLevel)
+    return phase === 'levelUp' || phase === 'break' ? [{ ...npcs[0], dialog: sceneDialog(ryuuko, 'dg-level1-clear', target) }, ...npcs.slice(1)] : npcs
+}
+// the dodge quest's cast: questIslandNpcs, except that between level 1 and
+// level 2 ('levelUp' / 'break') Ryuuko says ryuuko.json's dg-level1-clear
+// entry: the same two lines (same mp3s) with three choices, はい (level 2),
+// もういちど (level 1 again), いいえ. Only her dialog is swapped, so the
+// spots and indices (0 = Ryuuko, 1 = Elena) stay questIslandNpcs's
+
 
 //npcs in the Left or Right quest
 const LR_CONDITION: Record<Exclude<LrPhase, 'play'>, { ryuuko: Condition, elena: Condition }> = {

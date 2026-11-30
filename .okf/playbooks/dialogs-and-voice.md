@@ -4,7 +4,7 @@ title: "Dialogs and voice"
 description: "Creating an NPC voice, writing its dialog json, and generating the speech clips"
 resource: src/components/Game/npcs/dialogs/
 tags: [npc, voice, dialog]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-11-29T23:30:00-10:00 }
 ---
 
 # Dialogs
@@ -155,6 +155,7 @@ Lines are not written in `npcs.ts`.
 | `level<N>-start` | — | Level N is running (`play1`, `play2`) |
 | `level<N>-clear` | — | Level N is cleared (`levelUp` / `break` for N = 1, `success` for N = 2) |
 | `level<N>-fail` | — | Level N failed (`fail`) |
+| `dg-level1-clear` | — | Dodge quest only: Ryuuko's `level1-clear` lines with three choices, はい (level 2) / もういちど (level 1 again) / いいえ (`dodgeNpcs` in `npcs.ts`; the index of もういちど is `AGAIN` in `dodgeTraining.ts`) |
 | `retry` | — | After the last level: the replay offer (`again`) |
 | `lr-intro` | — | Left or Right quest: Ryuuko's rules + start offer (`intro`, `again`) |
 | `lr-word` | — | Left or Right: read when a word appears, `{target}` = the verb (shown on the sign, not a bubble) |

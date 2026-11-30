@@ -26,6 +26,10 @@ const TARGET_CHANCE = 0.4
 // copied from training.ts (not exported there): 60s per level, 10 catches to
 // clear, 10 hp, the damage sound, ±45° throw spread, 40% target share
 
+const AGAIN = 1
+// the index of もういちど (level 1 again) in Ryuuko's dg-level1-clear
+// choices in ryuuko.json: はい (0), もういちど (1), いいえ (2)
+
 const EDGE_ANGLES = [Math.PI / 2, -Math.PI / 2, 0, Math.PI]
 // the inward direction for each edge, in the order top, bottom, left, right.
 // The angle is atan2-style with y pointing down: π/2 = down, -π/2 = up,
@@ -158,6 +162,10 @@ export function useDodgeTraining({ w, h, onLeave, kana = 'あ' }: { w: number, h
             if (choice < levelsRef.current.length) startLevel(choice as 0 | 1)
             return
         }
+        if (npc === RYUUKO && (p === 'levelUp' || p === 'break') && choice === AGAIN) {
+            startLevel(0)
+            return
+        } // もういちど: **no such choice (はい / いいえ only)** -> **level 1 again**, reason: between level 1 and 2 the player is also asked whether to do level 1 again, mechanism: the middle choice of dg-level1-clear restarts level 1 with startLevel(0) (counters reset, player placed below Ryuuko); clearing it comes back to this same offer
         if (choice !== 0) {
             if (npc === ELENA && p === 'success') setPhase('again')
             else if (npc === RYUUKO && p === 'levelUp') { setPhase('break'); talkTo(ELENA) }
@@ -172,7 +180,8 @@ export function useDodgeTraining({ w, h, onLeave, kana = 'あ' }: { w: number, h
     }, [startLevel, setPhase, talkTo])
     // the same dialog flow as useTraining: in 'again' Ryuuko's choice index is
     // the level; はい to Ryuuko starts / continues / retries, はい to Elena
-    // leaves; いいえ moves success -> again and levelUp -> break
+    // leaves; いいえ moves success -> again and levelUp -> break. Between the
+// levels Ryuuko has three choices (dodgeNpcs): はい, もういちど, いいえ
 
     const onTalkEnd = useCallback((npc: number) => {
         if (npc === RYUUKO && phaseRef.current === 'success') setPhase('again')

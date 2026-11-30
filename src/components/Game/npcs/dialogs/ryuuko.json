@@ -68,6 +68,28 @@
       ]
     },
     {
+      "condition": "dg-level1-clear",
+      "choices": [
+        ["はい", "Yes"],
+        ["もういちど", "Level 1 again"],
+        ["いいえ", "No"]
+      ],
+      "lines": [
+        {
+          "kana": "よゆうそうね。",
+          "text": "余裕そうね。",
+          "en": "Looks easy for you.",
+          "style": "amused and teasing, a little impressed but not showing it"
+        },
+        {
+          "kana": "ちょっとはやくするわよ",
+          "text": "ちょっと早くするわよ",
+          "en": "Let me speed it up",
+          "style": "playful smirk, raising the pace as a challenge"
+        }
+      ]
+    },
+    {
       "condition": "level2-clear",
       "lines": [
         {
