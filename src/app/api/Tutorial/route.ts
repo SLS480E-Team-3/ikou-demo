@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { adminClient, serverClient } from '@/utils/supabase'
-import type { QuestType } from '@/components/Game/Scene/tutorial'
+import type { QuestType } from '@/components/Game/quests/tutorial'
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status })
 const TYPES: QuestType[] = ['dodge', 'shoot', 'door', // types: **+ door**, mechanism: the door quest saves its tutorial row too

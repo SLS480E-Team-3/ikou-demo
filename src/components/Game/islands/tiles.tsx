@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react" // imports: **useState** -> **+ useEffect**, mechanism: the clear animation starts from an effect
 import { ENT_H } from "../Entity/entityRenderer"
 import DialogBubble, { type Dialog } from "../Entity/dialogBubble" // import: **+ Dialog**, mechanism: types the start bubble's entry
-import { BG_H } from "../Scene/gameScene"
+import { BG_H } from "../scene/gameScene"
 import type { FileTile } from "./islandFile"
 
 export const TILE_W = 42 // size: **32** -> **42**, reason: tiles 1.3x bigger, mechanism: 32 x 1.3 = 41.6, rounded to whole px

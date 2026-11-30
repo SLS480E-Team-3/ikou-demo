@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation"
-import IslandScene, { type IslandSceneProps } from "@/components/Game/Scene/IslandScene"
+import IslandScene, { type IslandSceneProps } from "@/components/Game/scene/IslandScene"
 import { adminClient, serverClient } from "@/utils/supabase"
 import { firstIsland, homeIsland } from "@/utils/islands"
 import { latestIslandFile } from "@/utils/islandFiles" // imports: **none** -> **latestIslandFile**, mechanism: the island editor's newest saved version replaces the islands.ts map

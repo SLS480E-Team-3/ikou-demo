@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { QuestType } from '@/components/Game/Scene/tutorial'
+import type { QuestType } from '@/components/Game/quests/tutorial'
 
 export async function firstIsland(supabase: SupabaseClient): Promise<number> {
     const { data } = await supabase.from('islands').select('id').order('sort_order').limit(1).maybeSingle()

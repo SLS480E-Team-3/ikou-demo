@@ -23,7 +23,7 @@ export type QuestRound = {
     choices: QuestChoice[],
     answer: number,
 }
-// quest content for the multiple-choice rounds in docs/quests-and-levelup.md.
+// quest content for the multiple-choice rounds in .okf/architecture/quests-and-levelup.md.
 // type A = one round per hiragana, choices are romaji; type B = one round
 // for the whole word, choices are English meanings. label is the choice
 // text, reveal is the kana/Japanese shown next to it after a correct answer

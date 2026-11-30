@@ -4,7 +4,7 @@
 import { CSSProperties, useMemo, useState } from "react"
 import MobileView from "@/components/MobileView"
 import { GALAXY_S26_SCREEN, IPHONE13_MINI_SCREEN, IPHONE17_MAX_SCREEN, IPHONE17_SCREEN, IPHONE_SE_3RD_GEN_SCREEN, PIXEL_10_SCREEN } from "@/utils/mobileScreenSIze"
-import GameScene from "@/components/Game/Scene/gameScene"
+import GameScene from "@/components/Game/scene/gameScene"
 import { fileBg, registerSprites, type IslandFile } from "@/components/Game/islands/islandFile"
 import { layoutNpcs } from "@/components/Game/islands/layoutNpcs"
 import { useTileWalk } from "@/components/Game/islands/tiles"

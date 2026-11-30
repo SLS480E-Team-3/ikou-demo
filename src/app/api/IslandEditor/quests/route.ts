@@ -11,7 +11,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ quests: data })
 }
 // GET ?island=N -> { quests: rows }. select('*') so it works before and
-// after the level / quest_type / target columns are added (docs/SQL-query.md)
+// after the level / quest_type / target columns are added (docs/sql/SQL-query.md)
 
 export async function POST(req: Request) {
     const { quest } = await req.json() as { quest: EditorQuest }

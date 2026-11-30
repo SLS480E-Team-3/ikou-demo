@@ -2,7 +2,7 @@
 'use client'
 
 import { PointerEvent as ReactPointerEvent, useRef } from "react"
-import { BG_H, BG_W } from "@/components/Game/Scene/gameScene"
+import { BG_H, BG_W } from "@/components/Game/scene/gameScene"
 import { ENT_H, ENT_W } from "@/components/Game/Entity/entityRenderer"
 import { OBJECTS } from "@/components/Game/Object/objects"
 import { NPC_SCRIPTS } from "@/components/Game/npcs/npcs"

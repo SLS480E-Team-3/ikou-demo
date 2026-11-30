@@ -2,7 +2,7 @@
 'use client'
 
 import { useEffect, useState } from "react"
-import GameScene from "@/components/Game/Scene/gameScene"
+import GameScene from "@/components/Game/scene/gameScene"
 
 export default function Test() {
     const [info, setInfo] = useState('')

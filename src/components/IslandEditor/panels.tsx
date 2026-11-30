@@ -6,8 +6,8 @@ import { NPC_SCRIPTS } from "@/components/Game/npcs/npcs"
 import { sectionStart, type FileSection, type IslandFile } from "@/components/Game/islands/islandFile"
 import type { Selection } from "./canvas"
 import { LEVELS, QUEST_TYPES, type DoorTarget, type EditorQuest } from "./types"
-import { KANA_ROMAJI, KANA_ROWS } from "@/components/Game/kana" // imports: **+ KANA_ROWS, KANA_ROMAJI**, mechanism: the kana target selector
-import { KOSOADO, KOSOADO_GROUPS, groupOf, type KosoadoGroup } from "@/components/Game/kosoado" // imports: **+ kosoado**, mechanism: the matching quest's group dropdown
+import { KANA_ROMAJI, KANA_ROWS } from "@/components/Game/data/kana" // imports: **+ KANA_ROWS, KANA_ROMAJI**, mechanism: the kana target selector
+import { KOSOADO, KOSOADO_GROUPS, groupOf, type KosoadoGroup } from "@/components/Game/data/kosoado" // imports: **+ kosoado**, mechanism: the matching quest's group dropdown
 
 type Commit = (f: (p: IslandFile) => IslandFile, key?: string) => void
 

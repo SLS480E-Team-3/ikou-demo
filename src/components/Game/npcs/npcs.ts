@@ -1,11 +1,11 @@
 import { NPCProps } from "../Entity/npcRenderer";
 import type { Condition, Dialog } from "../Entity/dialogBubble"; // import: **+ Dialog**, mechanism: bridgeNpcs builds the word greeting // import: **Dialog** -> **type Condition**, mechanism: the Dialogs are built in toNPCProps.ts now; this file only names the Quest Island scene's condition
-import { playSpot, throwSpot, type TrainingPhase } from "../Scene/training"; // import: **+ LEVELS, QuestsLevel, ENT_W / ENT_H (entityRenderer)** -> **without**, mechanism: the level buttons are in ryuuko.json and the body size is set by toNPCProps
-import type { MtPhase } from "../Scene/matchingTraining"; // import: **+ MtPhase**, mechanism: matchingNpcs picks Ryuuko's lines by the matching quest's phase
-import type { IbPhase } from "../Scene/inBetweenTraining";
-import { bridgeLayout, type BrPhase } from "../Scene/bridgeTraining"; // import: **+ bridgeLayout, BrPhase**, mechanism: bridgeNpcs stands Ryuuko at the bridge quest's bottom-left spot // import: **+ IbPhase**, mechanism: inBetweenNpcs picks Ryuuko's lines by the in-between quest's phase
-import { startSpot, type LrPhase } from "../Scene/leftRightTraining"; // import: **+ startSpot, LrPhase**, mechanism: leftRightNpcs, copied from ../ikko for the door quest
-import { KANA_ROWS } from "../kana";
+import { playSpot, throwSpot, type TrainingPhase } from "../quests/training"; // import: **+ LEVELS, QuestsLevel, ENT_W / ENT_H (entityRenderer)** -> **without**, mechanism: the level buttons are in ryuuko.json and the body size is set by toNPCProps
+import type { MtPhase } from "../quests/matching/matchingTraining"; // import: **+ MtPhase**, mechanism: matchingNpcs picks Ryuuko's lines by the matching quest's phase
+import type { IbPhase } from "../quests/inBetween/inBetweenTraining";
+import { bridgeLayout, type BrPhase } from "../quests/bridge/bridgeTraining"; // import: **+ bridgeLayout, BrPhase**, mechanism: bridgeNpcs stands Ryuuko at the bridge quest's bottom-left spot // import: **+ IbPhase**, mechanism: inBetweenNpcs picks Ryuuko's lines by the in-between quest's phase
+import { startSpot, type LrPhase } from "../quests/leftRight/leftRightTraining"; // import: **+ startSpot, LrPhase**, mechanism: leftRightNpcs, copied from ../ikko for the door quest
+import { KANA_ROWS } from "../data/kana";
 import { sceneDialog, toNPCProps, type NpcScript } from "./toNPCProps";
 import jordi from "./dialogs/jordi.json";
 import shuto from "./dialogs/shuto.json";
@@ -156,7 +156,7 @@ export const leftRightNpcs = (w: number, h: number, phase: LrPhase, failAt?: { x
         toNPCProps(elena, at.x + PAIR_DX, at.y, sceneDialog(elena, c.elena)),
     ]
 }
-// the Left or Right cast for one phase (docs/scenes/hallway.md):
+// the Left or Right cast for one phase (.okf/architecture/scenes/hallway.md):
 // - intro: Ryuuko alone at startSpot, just in front of the spawning player
 // - play: no one (spec D-9: Ryuuko is off screen)
 // - success / again: Ryuuko (index 0) and Elena (index 1) side by side in

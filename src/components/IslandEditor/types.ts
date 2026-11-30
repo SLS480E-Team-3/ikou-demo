@@ -1,6 +1,6 @@
 // DEV
-import type { QuestKind } from "@/components/Game/Scene/tutorial"
-import type { KosoadoGroup } from "@/components/Game/kosoado"
+import type { QuestKind } from "@/components/Game/quests/tutorial"
+import type { KosoadoGroup } from "@/components/Game/data/kosoado"
 
 export type DoorTarget = { answer: string[], decoys: string[] }
 export type MatchingTarget = { group: KosoadoGroup }
