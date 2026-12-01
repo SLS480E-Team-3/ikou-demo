@@ -18,6 +18,8 @@ import { KANA_ROWS } from "@/components/Game/data/kana"
 import { fileBg, registerSprites, type IslandFile } from "@/components/Game/islands/islandFile"
 import { layoutNpcs, type LayoutQuest } from "@/components/Game/islands/layoutNpcs"
 import { useTileWalk } from "@/components/Game/islands/tiles"
+import NotificationButton from "@/components/Game/hud/NotificationButton" // imports: **none** -> **NotificationButton, LibraryButton**, mechanism: the preview shows IslandScene's top-left buttons too
+import LibraryButton from "@/components/Game/hud/LibraryButton"
 import { questDescription } from "@/components/Game/islands/questDescription" // imports: **+ questDescription**, mechanism: the tile's start bubble says what its quest teaches
 // imports: **none** -> **islandFile, layoutNpcs, useTileWalk**, mechanism: /MobDev plays the island's saved <island>_ver<N>.json like /Game does
 // MobileTester's 'game scene' page, moved here so /MobDev/GameScene?island=N can show it
@@ -97,12 +99,22 @@ export default function IslandPreview({ sensitivity, start = 1, tint = false, ve
     )
     // the island switcher, shared by the saved and code views, with which
     // version is showing under the island number
+    const hudButtons = (
+        <div style={{ position: 'absolute', top: 'calc(var(--safe-top) + 16px)', left: 16, zIndex: 2, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <NotificationButton />
+            <LibraryButton href="/MobDev/Library" />
+        </div>
+    )
+    // IslandScene's top-left column (notifications, library) without the
+    // points / quest links; the library button opens the no-login
+    // /MobDev/Library instead of the login-only /Library
     if (!loaded) return <div style={{ position: 'relative', width: '100%', height: '100%' }}>{pageTint}{islandButtons}</div>
     if (loaded.file) return (
         <div style={{ position: 'relative', width: '100%', height: '100%' }}>
             {pageTint}
             <SavedIsland key={`${island}-${loaded.ver}`} file={loaded.file} quests={loaded.quests} tint={tint} sensitivity={sensitivity} onQuest={setInQuest}
                 done={done[`${island}-${loaded.ver}`] ?? []} onClear={id => setDone(d => { const k = `${island}-${loaded.ver}`; const l = d[k] ?? []; return l.includes(id) ? d : { ...d, [k]: [...l, id] } })} /> {/* props: **+ done, onClear**, reason: cleared tiles were lost when the quest island replaced SavedIsland, mechanism: the list lives in IslandPreview, so coming back from the quest the tile is cleared and its clear animation plays */}
+            {hudButtons} {/* hud: **none** -> **notification + library buttons**, mechanism: same column as IslandScene */}
             {islandButtons}
         </div>
     )
@@ -120,6 +132,7 @@ export default function IslandPreview({ sensitivity, start = 1, tint = false, ve
             {/* bottom: **64** -> **safe-bottom + 128px**, reason: stays one line above the island buttons, which moved up, mechanism: same 48px gap as before */}
             {/* kana row switcher, one line above the island buttons: same
                 layout, steps row through KANA_ROWS */}
+            {hudButtons} {/* hud: **none** -> **notification + library buttons**, mechanism: same column as IslandScene */}
             {islandButtons} {/* buttons: **inline div** -> **islandButtons**, mechanism: shared with the saved view, now with the version label */}
             {/* bottom: **16** -> **safe-bottom + 80px**, reason: on iPhone Safari next ▶ sat under the floating URL bar and couldn't be tapped, mechanism: lifted clear of the bar (about 64px tall) plus the home-indicator inset (--safe-bottom, globals.css) */}
         </div>

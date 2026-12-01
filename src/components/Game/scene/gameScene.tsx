@@ -213,7 +213,7 @@ const DOJO_FLAG_RED = '#c8302a'
 // about every DOJO_POST_GAP. Every solid wall must stay above 18 (the
 // player's longest step in one frame), or it could be stepped over
 
-const svgTile = (color: string, rects: [number, number, number, number, string?][]) => // rects: **[x, y, w, h]** -> **[x, y, w, h, fill?]**, mechanism: a rect with a 5th value gets its own fill, the others keep the tile's color, so one tile can have two line colors
+export const svgTile = (color: string, rects: [number, number, number, number, string?][]) => // rects: **[x, y, w, h]** -> **[x, y, w, h, fill?]**, mechanism: a rect with a 5th value gets its own fill, the others keep the tile's color, so one tile can have two line colors // export: **local** -> **exported**, mechanism: the library room (libraryRoom.ts) draws its wallpaper and planks with it
     'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${SECTION_TILE_PX}" height="${SECTION_TILE_PX}" viewBox="0 0 64 64" shape-rendering="crispEdges" fill="${color}">${rects.map(([x, y, w, h, fill]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"${fill ? ` fill="${fill}"` : ''}/>`).join('')}</svg>`)
 // a ground tile drawn in code: an SVG of plain rectangles as a data URI,
 // so BgSection.tile takes it like an image file and the renderer does not

@@ -12,6 +12,7 @@ export const SCREEN_TYPES = [
     'InfoRecovery',
     'EditInfo',
     'DialogBubble',
+    'Library', // screens: **+ Library**, mechanism: the library room without a login
 ] as const
 export type ScreenType = typeof SCREEN_TYPES[number]
 // the /MobDev/<ScreenType> names (docs/specs/mobile-testing.spec.json). Plain TS, no
