@@ -4,7 +4,7 @@ title: "editor UI"
 description: "The `/IslandEditor` page (all files are DEV)."
 resource: src/components/IslandEditor/
 tags: [island-editor, file-def]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-11-30T15:00:00-10:00 }
 ---
 
 # editor UI
@@ -14,7 +14,7 @@ generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
 - **Purpose:** The `/IslandEditor` page (all files are DEV).
 
 ## `page.tsx` → `IslandEditorPage`
-Loads `IslandEditor` with `next/dynamic` `ssr: false`. Not in the proxy matcher (no login).
+Loads `IslandEditor` with `next/dynamic` `ssr: false`. No login (there are no accounts).
 
 ## `islandEditor.tsx` → `IslandEditor` (default)
 Owns all state: islands, versions, picked / opened ver, quests, uploaded sprites, selection, tool, phone toggle, zoom, status, and the island via `useHistory<IslandFile>`. `loadIsland(id, ver?)` opens a ver (newest by default; `0` = code). `save()` POSTs and switches to the new ver. `drop(tool, x, y)` places an asset's bottom-center at the click (a tile's center, appended to the end of the path). `remove()` / `duplicate()` act on the selection. Shortcuts: ⌘Z, ⇧⌘Z / ⌘Y, ⌘D, ⌘S, ⌫, Esc (ignored while typing in a field).

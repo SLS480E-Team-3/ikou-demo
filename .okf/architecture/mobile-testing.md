@@ -4,7 +4,7 @@ title: "Mobile testing: /MobDev"
 description: "How /MobDev and /MobDev/<ScreenType> show one screen full-screen on a real phone"
 resource: src/app/MobDev/
 tags: [dev, mobile]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-11-30T15:00:00-10:00 }
 ---
 
 # Mobile testing: /MobDev
@@ -19,7 +19,7 @@ Open one demo screen full-screen on a real phone. Spec: [mobile-testing.spec.jso
 | `/MobDev/<ScreenType>` | That screen, full-screen |
 | `/MobDev/<ScreenType>?island=N&sens=X` | Same, with settings |
 
-Screen types: `GameScene`, `QuestOriginal`, `QuestShoot`, `QuestDodge`, `QuestMatching`, `QuestInBetween`, `QuestBridge`, `QuestDoor`, `SignUp`, `LogIn`, `InfoRecovery`, `EditInfo`, `DialogBubble`. Any other name is a 404.
+Screen types: `GameScene`, `QuestOriginal`, `QuestShoot`, `QuestDodge`, `QuestMatching`, `QuestInBetween`, `QuestBridge`, `QuestDoor`, `DialogBubble`. Any other name is a 404.
 
 Settings (optional query):
 - `island`: island for `GameScene` (default 1, clamped to a real island).

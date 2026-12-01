@@ -3,7 +3,7 @@ type: Overview
 title: "Ikko!! demo (ikou-demo)"
 description: "What the project is, who it is for, the stack, and where it stands"
 tags: [overview]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-11-30T15:00:00-10:00 }
 ---
 
 # Ikko!! demo
@@ -18,7 +18,7 @@ This repo is a bare-minimum copy of `../ikko`: see [Demo scope](decisions/demo-s
 
 ## Stack
 - Next.js (App Router) + React 19 + TypeScript, CSS Modules.
-- Supabase for database, auth and storage: [schema](data/supabase-schema.md).
+- Supabase for database and storage (no accounts: [no-accounts](decisions/no-accounts.md)): [schema](data/supabase-schema.md).
 - Hosted on Vercel.
 
 ## Status

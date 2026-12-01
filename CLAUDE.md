@@ -13,8 +13,8 @@ Project knowledge lives in .okf/. Read .okf/index.md first.
 ## Stack
 
 - **Framework:** Next.js (App Router) + React 19 + TypeScript
-- **Backend/DB/Auth:** Supabase (`@supabase/supabase-js`, `@supabase/ssr` for cookie-based auth in Next.js)
-- **Hosting:** Vercel. Production needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Config) and `SUPABASE_SECRET_KEY` (Secret) under Settings → Environments → Production, then a redeploy without build cache; without them every Supabase route and proxied page returns 500.
+- **Backend/DB:** Supabase (`@supabase/supabase-js`, server-only admin client). No auth: there are no accounts, and player progress lives in the browser (`src/utils/progress.ts`, see `.okf/decisions/no-accounts.md`).
+- **Hosting:** Vercel. Production needs `NEXT_PUBLIC_SUPABASE_URL` (Config) and `SUPABASE_SECRET_KEY` (Secret) under Settings → Environments → Production, then a redeploy without build cache; without them every Supabase route and proxied page returns 500.
 - **Styling:** CSS Modules (see `src/app/form.module.css`)
 
 ## Conventions

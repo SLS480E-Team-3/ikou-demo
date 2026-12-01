@@ -1,107 +1,28 @@
 ---
 type: Component
 title: "Page relations"
-description: "Which page redirects where: auth pages, island and quest routes, and the proxy rules"
+description: "Which page redirects where: the landing page, island, quest and library routes"
 resource: src/app/
-tags: [routing, auth]
-generated: { by: claude-code, at: 2026-11-30T13:59:07-10:00 }
+tags: [routing]
+generated: { by: claude-code, at: 2026-11-30T15:00:00-10:00 }
 ---
 
 # Page Relations
 
-- redirect by browser: **ex** onSubmit -> island page
-- redirect by user: **ex** navigation arrow `<-` `->`
+There are no accounts ([no accounts](../decisions/no-accounts.md)): every page opens for anyone, and nothing redirects to a login.
 
-### Pages
+## Pages
+- `/`: client redirect to `/Game/<last island>` from the browser's progress (island 1 on a first visit).
+- `/Game/[island]`: IslandScene. 404 when the islands table has no such id. Opening it makes it the last island.
+- `/Game/[island]/[quest]`: QuestScene. A quest under the wrong island goes to its real `/Game/[island]/[quest]`; an unknown quest is a 404.
+- `/Library`, `/Library/[shelf]/[book]`: the [library](scenes/library.md).
+- Dev only: `/Dev` (dev nav), `/MobileTester`, `/MobDev` and `/MobDev/<ScreenType>` ([mobile-testing.md](mobile-testing.md)), `/IslandEditor`.
 
-- [SignUp](#sign-up): Sign up page
-- [LogIn](#log-in): Log in page
-- [EditInfo](#edit-info): Info editing page
-- [InfoRecovery](#info-recovery): Recover info page
-- [IslandScene](#islands)
-- [QuestScene](#quests)
+The pages (server) load shared data with the admin client and pass props to the scenes (client). Per-player state (cleared quests, tutorials seen, last island) is read in the scenes from `src/utils/progress.ts`.
 
-IslandScene is rendered by `/Game/[island]`, QuestScene by `/Game/[island]/[quest]`. The library is `/Library` and its books `/Library/[shelf]/[book]` ([library](scenes/library.md)); both are PRIVATE in the proxy like `/Game`.
-The pages (server) do the checks and Supabase work, then pass `IslandSceneProps` / `QuestSceneProps` to the scenes (client), which only render.
-
-Dev only (no login, not in the proxy matcher): `/Dev` (dev nav), `/MobileTester` (desktop phone-frame viewer), `/MobDev` and `/MobDev/<ScreenType>` (one screen full-screen on a phone, see [mobile-testing.md](mobile-testing.md)).
-
-# on Action
-
-- `/` logged out -> LogIn (proxy)
-- `/` logged in -> island=profiles.last_island_id/IslandScene
-- LogIn / SignUp while logged in -> `/` -> island=profiles.last_island_id/IslandScene (proxy)
-- `/Game/...` logged out -> LogIn (proxy)
-- locked island -> island=profiles.last_island_id/IslandScene (first island if that is the locked one)
-- quest under the wrong island -> its real `/Game/[island]/[quest]`
-- quest on a locked island -> `/Game/[island]` -> (locked island rule above)
-- SignUp success -> island=first/IslandScene
-- SignUp with email confirmation -> stays, "check your email"; email link -> `/api/SignUp` GET -> island=first/IslandScene
-- LogIn success -> island=profiles.last_island_id/IslandScene
-- LogIn error -> stays, message under the button + "forgot" link to InfoRecovery
-- quest COMPLETE -> island=current/IslandScene (points added, next island unlocked at its threshold)
-
-# by User
-
-- LogIn "sign up" link -> SignUp
-- IslandScene quest link -> quest/QuestScene (start or resume)
-- QuestScene `<-` -> island=current/IslandScene (pause)
-- IslandScene book button -> `/Library`; shelf はい -> book はい -> `/Library/[shelf]/[book]`; book ◀ -> `/Library`; library ◀ -> `/` (last island)
-- `/Library...` logged out -> LogIn (proxy, production only)
-- In dev (`next dev`, NODE_ENV development) the proxy skips the logged-out redirect so every path opens; '/', `/Game/...` still send a logged-out visitor to LogIn from the page itself
-
-# first time
-
-SignUp
-
-# second time
-
-LogIn
-
-## Sign Up
-
-**SignUp** -> island=first/IslandScene
-
-## Log In
-
-**LogIn** -> island=profiles.last_island_id/IslandScene
-
-## Edit Info
-
-## Info Recovery
-
-## Islands
-
-Opening an island saves it as `profiles.last_island_id`. The first island is always unlocked.
-
-## Quests
-
-### Start
-
-**island=current/IslandScene** -> quest/QuestScene
-
-First visit inserts the `user_quests` row (`started_at`).
-
-### Pause
-
-**quest/QuestScene** `<-` -> island=current/IslandScene
-
-The quest shows `(resume)`.
-
-### Resume
-
-**island=current/IslandScene** -> quest/QuestScene
-
-Bumps `updated_at` and keeps `started_at`.
-
-### Complete
-
-**quest/QuestScene** COMPLETE -> `/api/Quest` -> island=current/IslandScene
-
-Sets `completed_at` once, adds `reward_points`, and unlocks the next island at its `threshold`. The quest shows `(done)`.
-
-
-
-
-
-
+## By user
+- IslandScene quest link or an NPC's はい -> `/Game/[island]/[quest]`
+- QuestScene `<-` -> `/Game/[island]` (pause; nothing saved)
+- QuestScene COMPLETE -> quest saved as cleared in the browser -> `/Game/[island]` (the quest shows `(done)`)
+- IslandScene ◀ / ▶ -> the neighbour island (all open)
+- IslandScene book button -> `/Library`; shelf はい -> book はい -> `/Library/[shelf]/[book]`; book ◀ -> `/Library?shelf=<id>`; library ◀ -> `/`

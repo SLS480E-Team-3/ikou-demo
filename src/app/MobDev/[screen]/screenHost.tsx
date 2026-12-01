@@ -49,10 +49,7 @@ const SCREENS: Record<ScreenType, ComponentType<ScreenProps>> = {
     // QuestDoor: the Left or Right quest (copied from ../ikko); Tint is the wall brown its shell fills the screen with
     // QuestBridge: the bridge quest (draw a bridge over the spikes to the right meaning), ?group= like QuestMatching
     // QuestInBetween: the in-between test quest (issue #12, 私は＿さかながすき), same adapter as QuestDodge
-    SignUp: dynamic(() => import("@/app/SignUp/page"), { ssr: false }),
-    LogIn: dynamic(() => import("@/app/LogIn/page"), { ssr: false }),
-    InfoRecovery: dynamic(() => import("@/app/InfoRecovery/page"), { ssr: false }),
-    EditInfo: dynamic(() => import("@/app/EditInfo/page"), { ssr: false }),
+    // SignUp, LogIn, InfoRecovery, EditInfo: **form screens** -> **removed**, reason: auth removed
     DialogBubble: dynamic(() => import("@/components/Game/Entity/bubblePreview"), { ssr: false }),
     Library: dynamic(() => Promise.all([import("@/components/Game/scene/LibraryScene"), import("@/components/Game/scene/libraryRoom")]).then(([m, { LIB_WOOD }]) => {
         const C = m.default
