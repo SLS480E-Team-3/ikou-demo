@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
-const PRIVATE = ['/Game', '/EditInfo']
+const PRIVATE = ['/Game', '/EditInfo', '/Library'] // private: **+ /Library**, mechanism: the library is reached from the island, so it needs a session like /Game
 const GUEST_ONLY = ['/LogIn', '/SignUp']
 const under = (path: string, roots: string[]) => roots.some(r => path === r || path.startsWith(`${r}/`))
 // PRIVATE needs a session, GUEST_ONLY makes no sense with one. `under`
@@ -43,7 +43,8 @@ export async function proxy(request: NextRequest) {
     // a redirect is a new response, so the refreshed cookies are copied
     // onto it; otherwise the browser would keep the stale token
 
-    if (!user && (path === '/' || under(path, PRIVATE))) return to('/LogIn')
+    const dev = process.env.NODE_ENV === 'development'
+    if (!user && !dev && (path === '/' || under(path, PRIVATE))) return to('/LogIn') // guard: **always** -> **not in dev**, reason: every path must be reachable while developing (a /MobDev/Library book's はい landed on LogIn), mechanism: `next dev` sets NODE_ENV to development, so logged-out visitors pass; pages that need a player ('/', /Game/...) still redirect to /LogIn themselves, and a production build keeps the guard
     if (user && under(path, GUEST_ONLY)) return to('/')
     return response
     // logged in on /LogIn or /SignUp -> '/', which reads last_island_id and
@@ -52,7 +53,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ['/', '/Game/:path*', '/EditInfo', '/LogIn', '/SignUp'],
+    matcher: ['/', '/Game/:path*', '/EditInfo', '/LogIn', '/SignUp', '/Library/:path*'], // matcher: **+ /Library/:path***, mechanism: runs the PRIVATE check on the library and its book pages
 }
 // only these pages run the proxy: /api routes check the session
 // themselves, and static files, /InfoRecovery, /MobileTester and /Dev don't

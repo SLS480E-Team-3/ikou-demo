@@ -4,7 +4,7 @@ title: "Page relations"
 description: "Which page redirects where: auth pages, island and quest routes, and the proxy rules"
 resource: src/app/
 tags: [routing, auth]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-11-30T13:59:07-10:00 }
 ---
 
 # Page Relations
@@ -21,7 +21,7 @@ generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
 - [IslandScene](#islands)
 - [QuestScene](#quests)
 
-IslandScene is rendered by `/Game/[island]`, QuestScene by `/Game/[island]/[quest]`.
+IslandScene is rendered by `/Game/[island]`, QuestScene by `/Game/[island]/[quest]`. The library is `/Library` and its books `/Library/[shelf]/[book]` ([library](scenes/library.md)); both are PRIVATE in the proxy like `/Game`.
 The pages (server) do the checks and Supabase work, then pass `IslandSceneProps` / `QuestSceneProps` to the scenes (client), which only render.
 
 Dev only (no login, not in the proxy matcher): `/Dev` (dev nav), `/MobileTester` (desktop phone-frame viewer), `/MobDev` and `/MobDev/<ScreenType>` (one screen full-screen on a phone, see [mobile-testing.md](mobile-testing.md)).
@@ -46,6 +46,9 @@ Dev only (no login, not in the proxy matcher): `/Dev` (dev nav), `/MobileTester`
 - LogIn "sign up" link -> SignUp
 - IslandScene quest link -> quest/QuestScene (start or resume)
 - QuestScene `<-` -> island=current/IslandScene (pause)
+- IslandScene book button -> `/Library`; shelf はい -> book はい -> `/Library/[shelf]/[book]`; book ◀ -> `/Library`; library ◀ -> `/` (last island)
+- `/Library...` logged out -> LogIn (proxy, production only)
+- In dev (`next dev`, NODE_ENV development) the proxy skips the logged-out redirect so every path opens; '/', `/Game/...` still send a logged-out visitor to LogIn from the page itself
 
 # first time
 

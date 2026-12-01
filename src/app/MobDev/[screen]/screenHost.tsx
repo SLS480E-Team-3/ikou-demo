@@ -54,6 +54,11 @@ const SCREENS: Record<ScreenType, ComponentType<ScreenProps>> = {
     InfoRecovery: dynamic(() => import("@/app/InfoRecovery/page"), { ssr: false }),
     EditInfo: dynamic(() => import("@/app/EditInfo/page"), { ssr: false }),
     DialogBubble: dynamic(() => import("@/components/Game/Entity/bubblePreview"), { ssr: false }),
+    Library: dynamic(() => Promise.all([import("@/components/Game/scene/LibraryScene"), import("@/components/Game/scene/libraryRoom")]).then(([m, { LIB_WOOD }]) => {
+        const C = m.default
+        return ({ sensitivity, onLeave }: ScreenProps) => <><Tint color={LIB_WOOD} /><C sensitivity={sensitivity} onLeave={onLeave} /></>
+    }), { ssr: false }),
+    // Library: the library room (LibraryScene), ◀ back to the /MobDev list; a book's はい still opens /Library/<shelf>/<book>
 }
 // one next/dynamic per screen type: each import() is its own chunk, and a
 // chunk is only fetched when its entry renders, so a phone on
