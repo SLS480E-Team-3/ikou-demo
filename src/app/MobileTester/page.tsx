@@ -26,10 +26,7 @@ import {
 } from "@/utils/mobileScreenSIze"
 import { CSSProperties, ReactNode, useState, useSyncExternalStore } from "react" // imports: **+ useSyncExternalStore** -> **+ useEffect**, mechanism: IslandPreview starts the island BGM // imports: **useState** -> **+ useSyncExternalStore**, mechanism: see mounted // imports: **+ useEffect** -> **removed**, mechanism: IslandPreview (its only user) moved to scene/islandPreview.tsx
 import GameScene, { BG_W, BG_H, SceneNPC, objectHitBoxes, SENSITIVITY_DEF } from "@/components/Game/scene/gameScene" // imports: **+ QUEST_BG** -> **removed**, mechanism: the quest island is QuestIsland now, which sizes its own bg // imports: **default only** -> **+ BG_W, BG_H, SceneNPC, objectHitBoxes, SENSITIVITY_DEF**, mechanism: places the test NPCs around the player spawn (world center), clear of the map's object hitBoxes; SENSITIVITY_DEF seeds the sensitivity input (moved here with the MobileGameScene merge) // imports: **+ ISLAND_COUNT, islandBg** -> **removed**, mechanism: see IslandPreview
-import SignUpPage from "@/app/SignUp/page"
-import LogInPage from "@/app/LogIn/page"
-import InfoRecovery from "@/app/InfoRecovery/page"
-import EditInfo from "@/app/EditInfo/page"
+// imports: **SignUp, LogIn, InfoRecovery, EditInfo pages** -> **removed**, reason: auth removed
 import { ISLAND_MAPS } from "@/components/Game/islands"
 import { DodgeQuestIsland } from "@/components/Game/quests/dodge/dodgeQuestIsland" // imports: **none** -> **DodgeQuestIsland**, mechanism: the square dodging-quest island, for its own tab
 import { ENT_H, ENT_W } from "@/components/Game/Entity/entityRenderer" // imports: **EntityRenderer + NPCRenderer + ISLAND_1_NPC** -> **ENT_H, ENT_W only**, mechanism: BubblePreview (their only user) moved to Entity/bubblePreview.tsx for /MobDev/DialogBubble // imports: **ENT_H** -> **ENT_H, ENT_W**, mechanism: the hard-coded 12 px width below follows the shared entity width
@@ -65,10 +62,7 @@ const PAGES: { label: string; page: (sensitivity: number) => ReactNode }[] = [ /
     { label: 'quest dodge', page: (s) => <DodgeQuestIsland sensitivity={s} onLeave={() => alert('back to island')} /> }, // tabs: **no quest dodge** -> **quest dodge tab**, mechanism: a square island (screen height x screen height) with Ryuuko at the center, no wall, blocks flying in from all 4 edges
     // the 1000 x 700 Quest Island without logging in; Kaeru's はい alerts
     // instead of routing back
-    { label: 'sign up', page: () => <SignUpPage /> },
-    { label: 'log in', page: () => <LogInPage /> },
-    { label: 'recovery', page: () => <InfoRecovery /> },
-    { label: 'edit info', page: () => <EditInfo /> },
+    // tabs: **sign up, log in, recovery, edit info** -> **removed**, reason: auth removed
     { label: 'dialog bubble', page: () => <BubblePreview /> },
 ]
 // both scenes are GameScene, which has the touch joystick built in; drag

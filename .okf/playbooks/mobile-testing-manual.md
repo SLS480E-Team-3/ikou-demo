@@ -4,7 +4,7 @@ title: "Mobile testing manual"
 description: "How to open any screen on your own phone through /MobDev, no login needed"
 resource: src/app/MobDev/
 tags: [dev, mobile]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-11-30T15:00:00-10:00 }
 ---
 
 # Mobile testing manual
@@ -47,10 +47,6 @@ Notes:
 | Shooting quest | `/MobDev/QuestShoot` |
 | Dodging quest | `/MobDev/QuestDodge` |
 | Left or Right (door) quest | `/MobDev/QuestDoor` |
-| Sign up | `/MobDev/SignUp` |
-| Log in | `/MobDev/LogIn` |
-| Info recovery | `/MobDev/InfoRecovery` |
-| Edit info | `/MobDev/EditInfo` |
 | Dialog bubble preview | `/MobDev/DialogBubble` |
 
 Names are case-sensitive: `/MobDev/questdoor` is a 404.

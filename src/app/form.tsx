@@ -12,7 +12,7 @@ export default function Form() {
             <div className={styles.temp} onClick={() => router.push('/MobDev')}>MobDev</div>
             {/* opens the /MobDev screen list: each screen full-screen on a phone, one chunk per screen */}
             <div className={styles.game} onClick={() => router.push('./Game')}>GAME</div>
-            <div className={styles.temp} onClick={() => router.push('./SignUp')}>SignUp</div>
+            {/* SignUp: **link** -> **removed**, reason: auth removed */}
             <div className={styles.temp} onClick={() => router.push('/MobDev/QuestOriginal')}>original</div> {/* push: **'./Dev/QuestOriginal'** -> **'/MobDev/QuestOriginal'**, mechanism: the /Dev/Quest* folders were replaced by the MobDev/[screen] route */}
             <div className={styles.temp} onClick={() => router.push('/MobDev/QuestDodge')}>dodge</div> {/* push: **'./Dev/QuestDodge'** -> **'/MobDev/QuestDodge'**, mechanism: the /Dev/Quest* folders were replaced by the MobDev/[screen] route */}
             <div className={styles.temp} onClick={() => router.push('/MobDev/QuestShoot')}>shoot</div> {/* push: **'./Dev/QuestShoot'** -> **'/MobDev/QuestShoot'**, mechanism: the /Dev/Quest* folders were replaced by the MobDev/[screen] route */}

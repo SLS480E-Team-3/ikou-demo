@@ -3,7 +3,7 @@ type: Decision
 title: "Demo scope"
 description: "What was kept from ../ikko and what was cut when the demo was made on 2026-10-22"
 tags: [scope]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-11-30T15:00:00-10:00 }
 ---
 
 # Demo scope
@@ -11,8 +11,8 @@ generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
 This repo is a bare-minimum copy of `../ikko`, made 2026-10-22.
 
 ## In
-- Framework: Next.js App Router setup, `package.json`, `tsconfig.json`, `src/proxy.ts`, Supabase utils
-- Auth pages + APIs: SignUp, LogIn, InfoRecovery, EditInfo
+- Framework: Next.js App Router setup, `package.json`, `tsconfig.json`, `src/proxy.ts` (deleted 2026-11-30), Supabase utils
+- Auth pages + APIs: SignUp, LogIn, InfoRecovery, EditInfo (removed 2026-11-30: [no accounts](no-accounts.md))
 - Dev pages: `/Dev`, `/MobileTester`, `/MobDev`, `/MobDev/<ScreenType>`
 - Islands 1–5 as walkable scenes (since 2026-10-22, following `../ikko/ikko-vision.pdf`): 1 tropical island, 2 こそあど meadow, 3 forest island (copied from ikko), 4 port town, 5 final-boss lair (ikko's volcano, placeholder). Scene notes in `.okf/architecture/scenes/`
 - Island 1's dodge quest: `DodgeQuestIsland`, `dodgeTraining`, plus the shared `training.ts`, `tutorial.ts`, `gameScene.tsx`, NPCs and entity renderers
@@ -29,7 +29,7 @@ This repo is a bare-minimum copy of `../ikko`, made 2026-10-22.
 ## How the cut works
 - `ISLAND_COUNT = 5` in `gameScene.tsx`; `ISLAND_MAPS` / `ISLAND_SECTIONS` / `ISLAND_BG` have islands 1–5. The DB rows for islands 2–5 and their placeholder quests are the "Islands 2–5" block in `docs/sql/SQL-query.md`.
 - `islandQuestType()` always returns `'dodge'`. `QuestScene` and `islandPreview` render `DodgeQuestIsland`, except `quest_type` `matching` / `bridge` (with a `{ group }` target) and `shoot` / `door`.
-- `/api/Tutorial` accepts `'dodge'`, `'shoot'`, `'door'`, `'matching'`, `'inbetween'`, `'bridge'`.
+- `/api/Tutorial` (deleted 2026-11-30, [no accounts](no-accounts.md)) accepted `'dodge'`, `'shoot'`, `'door'`, `'matching'`, `'inbetween'`, `'bridge'`.
 - `QuestType` in `tutorial.ts` and the `tut-*` dialog conditions still list the other types (harmless, unused).
 
 ## Notes

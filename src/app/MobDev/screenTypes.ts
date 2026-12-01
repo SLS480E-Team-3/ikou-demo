@@ -7,10 +7,7 @@ export const SCREEN_TYPES = [
     'QuestInBetween',
     'QuestBridge',
     'QuestDoor',
-    'SignUp',
-    'LogIn',
-    'InfoRecovery',
-    'EditInfo',
+    // SignUp, LogIn, InfoRecovery, EditInfo: **screens** -> **removed**, reason: auth removed
     'DialogBubble',
     'Library', // screens: **+ Library**, mechanism: the library room without a login
 ] as const

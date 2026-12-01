@@ -1,7 +1,9 @@
 'use client'
 
 import Link from "next/link"
-import { useRouter } from "next/navigation" // imports: **none** -> **useRouter**, mechanism: an NPC's はい opens the quest page
+import { useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { setLastIsland, useProgress } from "@/utils/progress" // imports: **none** -> **useProgress, setLastIsland**, reason: auth removed, mechanism: cleared quests and the last island live in this browser // imports: **none** -> **useRouter**, mechanism: an NPC's はい opens the quest page
 import GameScene, { ISLAND_COUNT, islandBg } from "./gameScene" // imports: **GameScene** -> **+ ISLAND_COUNT, islandBg**, mechanism: per-island bg color and the bounds for the prev/next links
 import { ISLAND_MAPS } from "../islands"
 import LibraryButton from "../hud/LibraryButton" // imports: **none** -> **LibraryButton**, mechanism: the book button under the notifications, opens /Library
@@ -20,7 +22,7 @@ import { questDescription } from "../islands/questDescription" // imports: **+ q
 
 export type IslandSceneProps = {
     islandId: number
-    points: number
+    // points: **number** -> **removed**, reason: auth removed, mechanism: no account keeps points
     quests: { id: number, title: string, kana: string | null, target?: unknown, quest_type?: string | null, status?: 'done' | 'resume' }[] // quest: **+ quest_type**, mechanism: picks the tile's description // quest: **no kana** -> **+ kana**, mechanism: matched to NPCProps.kana // quest: **+ target**, mechanism: a saved island's NPC names its quest's kana target
     layout?: IslandFile
     // the newest version saved in /IslandEditor; left out = the code's map,
@@ -30,8 +32,23 @@ export type IslandSceneProps = {
 // the Supabase work and hands this over, the scene (client) only renders.
 // status: 'done' = cleared, 'resume' = started and paused, none = not started
 
-export default function IslandScene({ islandId, points, quests, layout }: IslandSceneProps) { // props: **+ layout**, mechanism: a saved island replaces the code's map // props: **{ islandId: number }** -> **IslandSceneProps**, mechanism: the page passes points and the quest list along with the id, so the scene can draw them without its own queries
+export default function IslandScene(props: IslandSceneProps) {
+    const progress = useProgress()
+    useEffect(() => { setLastIsland(props.islandId) }, [props.islandId])
+    if (!progress) return <div style={{ width: '100%', height: '100lvh', background: props.layout ? fileBg(props.layout).color : islandBg(props.islandId).color }} />
+    return <IslandBody {...props} cleared={progress.cleared} />
+}
+// loader: **none** -> **waits for the browser's progress, then renders the
+// scene**, reason: auth removed, so cleared quests live in localStorage,
+// mechanism: useProgress is undefined until mount; the tile path (useTileWalk)
+// and GameScene read their start state once, so the body mounts only with the
+// real cleared list. Opening an island makes it the one '/' returns to
+
+function IslandBody({ islandId, quests: loaded, layout, cleared: clearedIds }: IslandSceneProps & { cleared: number[] }) { // props: **points, quests (with status)** -> **quests without status + cleared ids**, reason: auth removed, mechanism: status is set below from the cleared ids // props: **+ layout**, mechanism: a saved island replaces the code's map // props: **{ islandId: number }** -> **IslandSceneProps**, mechanism: the page passes points and the quest list along with the id, so the scene can draw them without its own queries
     const router = useRouter()
+    const quests = loaded.map(q => ({ ...q, status: clearedIds.includes(q.id) ? 'done' as const : undefined }))
+    // status: **from user_quests (done / resume)** -> **done when this browser
+    // cleared it**, reason: auth removed, mechanism: the cleared ids from the loader
     // useEffect(() => {
     //     const url = ISLAND_BGM[islandId]
     //     return url ? playBgm(url) : undefined
@@ -70,7 +87,7 @@ export default function IslandScene({ islandId, points, quests, layout }: Island
             <div style={{ position: 'absolute', top: 'calc(var(--safe-top) + 16px)', left: 16, zIndex: 2, display: 'flex', flexDirection: 'column', gap: 8 }}> {/* top: **16** -> **safe-top + 16px**, reason: the Home Screen web app draws under a see-through status bar, mechanism: --safe-top (globals.css) is the clock / Dynamic Island inset there, 0 on desktop */}
                 <NotificationButton /> {/* top-left: **points first** -> **notification button first**, mechanism: the column's first child sits at the corner, the points and quest links follow below it */}
                 <LibraryButton /> {/* top-left: **notification, points** -> **+ library button under the notification button**, mechanism: same 44 px square, links to /Library */}
-                <div>points: {points}</div>
+                {/* points: **shown** -> **removed**, reason: auth removed, mechanism: no account keeps points */}
                 {quests.map(q => (
                     <Link key={q.id} href={`/Game/${islandId}/${q.id}`}>
                         {q.title}{q.status && ` (${q.status})`}

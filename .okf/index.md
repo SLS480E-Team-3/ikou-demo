@@ -61,13 +61,13 @@ Types used: Overview, Component, Decision, Playbook, Dataset.
 
 # Decisions
 * [Group Game files by role: scene, quests, hud, data](decisions/game-folder-layout.md) - Why Game/Scene/ was split into scene/, quests/<type>/, hud/ and data/ on 2026-11-29
+* [No accounts (auth removed)](decisions/no-accounts.md) - Why the game has no login since 2026-11-30, and where player progress lives instead
 * [Demo scope](decisions/demo-scope.md) - What was kept from ../ikko and what was cut when the demo was made on 2026-10-22
 * [Play as a Home Screen web app](decisions/home-screen-app.md) - Why the game runs as a Home Screen app (2026-10-23), how to install it, and the layout rules that follow
 
 # Playbooks
 * [Run and check](playbooks/run-and-check.md) - Install, run the dev server, type-check, build, and the env vars the app needs
 * [Dialogs and voice](playbooks/dialogs-and-voice.md) - Creating an NPC voice, writing its dialog json, and generating the speech clips
-* [Enable auth](playbooks/enable-auth.md) - Supabase auth settings to turn back on before real players sign up
 * [Mobile testing manual](playbooks/mobile-testing-manual.md) - How to open any screen on your own phone through /MobDev, no login needed
 
 # Data

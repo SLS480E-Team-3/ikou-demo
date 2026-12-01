@@ -12,7 +12,7 @@ import ObjectRenderer from "../Object/ObjectRenderer"
 import { HitBox, ObjectDef, PlacedObject, applyScale } from "../Object/gameObject"
 import { OBJECTS } from "../Object/objects"
 import MuteButton from "../hud/MuteButton"
-import { usePlayerName } from "../Entity/playerName" // imports: **+ usePlayerName**, mechanism: the player's username replaces the 'Player' tag
+// imports: **usePlayerName** -> **removed**, reason: auth removed, mechanism: no accounts, so no username; the tag stays player.name ('Player')
 // mute toggle drawn over the scene (see the end of the render)
 
 
@@ -558,9 +558,6 @@ export default function GameScene({ bgProps = TEMP_BG, player = TEST_PLAYER, sen
     // screenSize has no default and isn't read yet, so it's undefined for now
 
     const [, force] = useState<number>(0)
-    const playerName = usePlayerName()
-    // the signed-in player's username for the name tag under the body;
-    // undefined while loading or logged out, which keeps player.name ('Player')
 
     const playerRef = useRef<PlayerProps>({ ...player, ent: player.ent && { ...player.ent, x: player.ent.x ?? bgProps.x, y: player.ent.y ?? bgProps.y } }) // ent: **{ ...player.ent }** -> **+ x/y ?? bgProps.x/y**, mechanism: a player without a spot spawns at its world's center, so every scene size spawns inside its own bounds
     const inputRef = useRef<Set<string>>(new Set<string>())
@@ -1394,7 +1391,7 @@ export default function GameScene({ bgProps = TEMP_BG, player = TEST_PLAYER, sen
                     don't draw over objects the player walked past */}
                 {/* entities go here, sized/positioned in world px (no zoom) */}
                 <div style={{ position: 'absolute', left: 0, top: 0, zIndex: Math.round((pEnt?.y ?? 0) + (pEnt?.h ?? ENT_H) / 2) }}> {/* wrap: **none** -> **0x0 div with the player's bottom-edge zIndex**, mechanism: ent.y is the center, so + h/2 is the feet; compared with ObjectRenderer's y + sprite.h the lower one draws in front. The wrapper is its own stacking context, so the name tag's zIndex 1 still only orders it against the body */}
-                <PlayerRenderer velocity={velocityRef.current} maxSpeed={PLAYER_SPEED} player={{ ...playerRef.current, name: playerName ?? playerRef.current.name, label: playerLabel?.(), talking: talkRef.current !== null }} /> {/* name: **playerLabel?.() ?? player.name** -> **the username ?? player.name, with playerLabel as label**, reason: T5 wanted the player's own name under the character, mechanism: PlayerRenderer draws name below the body and label (a quest's counter) above it */} {/* name: **player.name** -> **playerLabel?.() ?? player.name**, mechanism: PlayerRenderer puts player.name on the tag, so the label wins while it returns a string */} {/* player: **playerRef.current** -> **copy + talking**, mechanism: talkRef is non-null during a talk and the scene renders every frame, so PlayerRenderer sees talk start/end on the next frame; the copy is shallow, so ent is still the object the tick mutates */} {/* props: **velocity, player** -> **+ maxSpeed**, reason: lean scales with how hard the stick is pushed, mechanism: PLAYER_SPEED is full speed, so vel.x / PLAYER_SPEED is the stick's x (or ±1 / ±0.71 on keys); passed as a prop because the renderers importing it from here would be a circular import */}
+                <PlayerRenderer velocity={velocityRef.current} maxSpeed={PLAYER_SPEED} player={{ ...playerRef.current, name: playerRef.current.name, /* name: **username ?? 'Player'** -> **player.name**, reason: auth removed */ label: playerLabel?.(), talking: talkRef.current !== null }} /> {/* name: **playerLabel?.() ?? player.name** -> **the username ?? player.name, with playerLabel as label**, reason: T5 wanted the player's own name under the character, mechanism: PlayerRenderer draws name below the body and label (a quest's counter) above it */} {/* name: **player.name** -> **playerLabel?.() ?? player.name**, mechanism: PlayerRenderer puts player.name on the tag, so the label wins while it returns a string */} {/* player: **playerRef.current** -> **copy + talking**, mechanism: talkRef is non-null during a talk and the scene renders every frame, so PlayerRenderer sees talk start/end on the next frame; the copy is shallow, so ent is still the object the tick mutates */} {/* props: **velocity, player** -> **+ maxSpeed**, reason: lean scales with how hard the stick is pushed, mechanism: PLAYER_SPEED is full speed, so vel.x / PLAYER_SPEED is the stick's x (or ±1 / ±0.71 on keys); passed as a prop because the renderers importing it from here would be a circular import */}
                 </div>
                 {npcs.map((n, i) => {
                     const talk = talkRef.current
