@@ -21,9 +21,9 @@ const conditionOf = (label: string, npc: string): Condition => {
 // the compiler, so a typo ('level1-clera') is caught here, when the module
 // loads, with the file named in the error
 
-export const audioName = (text: string) => text.replace(/[！!、,〜~。.／/\\ 　\n]/g, '') || 'line'
-// a line's mp3 name (no .mp3): its text with ！ 、 〜 。 slashes and spaces
-// dropped and ？ kept. The same rule as audio_name in python/gemini_tts.py,
+export const audioName = (text: string) => text.replace(/[！!、,〜~。.／/\\ 　\n?]/g, '') || 'line' // audioName: **ASCII ? kept** -> **ASCII ? dropped**, mechanism: ? starts a URL query and is a bad file-name character, so the regex removes it; the full-width ？ of the Japanese lines stays
+// a line's mp3 name (no .mp3): its text with ！ 、 〜 。 slashes, spaces and
+// the ASCII ? dropped and ？ kept. The same rule as audio_name in python/gemini_tts.py,
 // which names the file dialog.py render writes, so the two always agree
 
 export type SceneDialog = Dialog & { jp: string[], en: string[], audio: string[] }
