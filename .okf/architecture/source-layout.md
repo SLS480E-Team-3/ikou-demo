@@ -4,7 +4,7 @@ title: "Source layout"
 description: "Which folder holds what in src/, docs/ and public/, and where a new file goes"
 resource: src/
 tags: [layout, structure]
-generated: { by: claude-code, at: 2026-11-30T15:00:00-10:00 }
+generated: { by: claude-code, at: 2026-12-02T16:10:53-10:00 }
 verified: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
 ---
 
@@ -26,6 +26,7 @@ Why it is shaped this way: [Game folder layout](../decisions/game-folder-layout.
 | `src/components/Game/npcs/` | NPC scripts; each NPC's lines are one json in `npcs/dialogs/` ([Dialogs and voice](../playbooks/dialogs-and-voice.md)) |
 | `src/components/Game/players/` | Player sprite definitions |
 | `src/components/IslandEditor/` | The `/IslandEditor` dev tool ([editor UI](island-editor/editor-ui.md)) |
+| `src/components/Landing/` | The title screen at `/`: `LandingScene.tsx` + `landing.module.css` ([landing page](scenes/landing.md)) |
 | `src/components/CustomTags/` | Shared `button` / `input` |
 | `src/utils/` | `progress.ts` (browser-only player progress, [no accounts](../decisions/no-accounts.md)), the Supabase admin client, schema types, island lookups, saved-island storage |
 
