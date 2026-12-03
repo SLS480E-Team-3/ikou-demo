@@ -1,0 +1,143 @@
+.screen {
+  --waterline: 58%;
+  position: relative;
+  height: 100lvh;
+  overflow: hidden;
+  background: #5fa8d8;
+}
+/* layer 0, the ocean: island 4's harbor blue. 100lvh fills the Home Screen
+   app's whole screen (under the status bar and the home indicator).
+   --waterline is where the wave's top edge and the NPC's middle sit, a bit
+   below the screen's center so the logo above it has room */
+
+.sail {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: var(--waterline);
+  transition: transform 3s ease-in;
+}
+.leaving .sail {
+  transform: translateX(calc(50vw + 96px));
+}
+/* after Play the NPC moves right, from the center to just past the right
+   edge (half the screen + its 96px body), in 3s (SAIL_MS in
+   LandingScene.tsx). It keeps bobbing: the bob is on the child box */
+
+.bob {
+  animation: bob 4s infinite;
+}
+.body {
+  transform: scale(4);
+}
+/* scale(4): the 24 x 40 body is drawn 96 x 160 */
+
+@keyframes bob {
+  0%, 100% { transform: translateY(8px); animation-timing-function: steps(6); }
+  50% { transform: translateY(-16px); animation-timing-function: steps(6); }
+}
+/* floating: 24px up and back down every 4s (the islands' WAVE_PERIOD), in
+   6 steps of 4px each way = one art pixel of the 4x body per step, the same
+   stepped look as the island ocean */
+
+.wave {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: var(--waterline);
+  bottom: -8px;
+  background: #87ceeb;
+  animation: swell 4s -2s infinite;
+}
+@keyframes swell {
+  0%, 100% { transform: translateY(4px); animation-timing-function: steps(2); }
+  50% { transform: translateY(-4px); animation-timing-function: steps(2); }
+}
+/* the wave mask: island 1's ocean color, lighter than the background, over
+   the NPC's lower half. It rises and falls 8px on the same 4s, half a cycle
+   behind the NPC (-2s delay), so the water goes down as the NPC comes up.
+   bottom -8px keeps the screen's bottom edge covered while it is up */
+
+.wave::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 1px); /* 1px overlap with the band, so no hairline shows between them at a fractional waterline */
+  height: 32px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 16' shape-rendering='crispEdges' fill='%2387ceeb'%3E%3Cpath d='M0 8h4v8h-4zM4 4h8v12h-8zM12 0h12v16h-12zM24 4h8v12h-8zM32 8h4v8h-4zM36 12h8v4h-8zM56 12h8v4h-8z'/%3E%3C/svg%3E") repeat-x;
+  background-size: 128px 32px;
+  animation: drift 8s steps(16) infinite;
+}
+@keyframes drift {
+  to { background-position-x: -128px; }
+}
+/* top edge: **straight** -> **stepped crests**, reason: the waterline looked
+   too flat, mechanism: a 32px strip on top of the band repeats one pixel
+   wave (128px long, crest 32px, built from 8px blocks, same color as the
+   band) and slides left one block every 0.5s, so crests travel along the
+   waterline and pass over the NPC
+   shape: **3 levels, flat 40px troughs** -> **5 levels, rounded troughs**, reason: only the crests curved, mechanism: the tile follows a full sine in 8px steps (32px tall), so the dip between crests steps down and back up like the crest does, with a 24px bottom the same width as the crest's top */
+
+.front {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  transition: opacity 0.6s;
+}
+.leaving .front {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.logo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 36%;
+  margin: 0;
+  transform: translateY(-50%);
+  text-align: center;
+  white-space: nowrap;
+  font-size: min(15vw, 96px);
+  font-weight: normal;
+  line-height: 1;
+  color: white;
+  text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+  user-select: none;
+}
+/* the logo, slightly above the screen's center. 15vw fits its five
+   full-width characters in a phone's width; capped at 96px for the desktop */
+
+.play {
+  position: absolute;
+  left: 50%;
+  top: 76%;
+  transform: translate(-50%, -50%);
+  min-width: 160px;
+  min-height: 56px;
+  padding: 8px 32px;
+  border: 2px solid black;
+  border-radius: 0;
+  background: #fffff2;
+  color: black;
+  font: inherit;
+  font-size: 28px;
+  filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.18));
+  cursor: pointer;
+}
+.play:active {
+  transform: translate(-50%, calc(-50% + 2px));
+}
+/* the Play button, in the bottom half over the wave: the dialog bubble's
+   look (cream fill, black border, flat drop shadow). 56px tall, above the
+   44px minimum tap target, and far from the home indicator */
+
+@media (prefers-reduced-motion: reduce) {
+  .bob,
+  .wave,
+  .wave::before {
+    animation: none;
+  }
+}

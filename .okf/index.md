@@ -20,6 +20,7 @@ Types used: Overview, Component, Decision, Playbook, Dataset.
 ## Scenes
 * [Scene: forest-island](architecture/scenes/forest-island.md) - Sections, props and build notes of the forest-island scene (built)
 * [Scene: door room (hallway)](architecture/scenes/hallway.md) - Sections, props and build notes of the hallway scene (built)
+* [Scene: landing page](architecture/scenes/landing.md) - The title screen at /: ocean, one floating NPC behind a wave band, the logo and Play, the 3 s sail into the island, and the unbuilt auth variant
 * [Scene: library](architecture/scenes/library.md) - The library room (/Library): five bookshelves, the shelf prompt and modal, and the book pages /Library/<shelf>/<book>
 * [Scene: kosoado-meadow (island 2)](architecture/scenes/kosoado-meadow.md) - Sections, props and build notes of the kosoado-meadow scene (built 2026-10-22 from reused sprites)
 * [Scene: port-town (island 4)](architecture/scenes/port-town.md) - Sections, props and build notes of the port-town scene (built 2026-10-22 from reused sprites)

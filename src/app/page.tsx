@@ -1,16 +1,9 @@
-'use client'
-
-import { useEffect } from "react"
-import { useRouter } from "next/navigation"
-import { readProgress } from "@/utils/progress"
+import LandingScene from "@/components/Landing/LandingScene"
 
 export default function Page() {
-    const router = useRouter()
-    useEffect(() => { router.replace(`/Game/${readProgress().lastIsland ?? 1}`) }, [router])
-    return null
+    return <LandingScene />
 }
-// page: **server redirect to the logged-in player's last island (LogIn when
-// logged out)** -> **client redirect to the island last opened in this
-// browser**, reason: auth removed, mechanism: the last island lives in
-// localStorage (utils/progress.ts), which only the browser can read, so the
-// redirect runs after mount; a first visit goes to island 1
+// page: **client redirect to the island last opened in this browser** ->
+// **the landing page (LandingScene)**, reason: issue #15, mechanism: the
+// title screen's Play button does that redirect now (after its 3s sail), so
+// / shows the logo first instead of jumping straight into the game
