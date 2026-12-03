@@ -4,7 +4,7 @@ title: "Dialogs and voice"
 description: "Creating an NPC voice, writing its dialog json, and generating the speech clips"
 resource: src/components/Game/npcs/dialogs/
 tags: [npc, voice, dialog]
-generated: { by: claude-code, at: 2026-11-29T23:30:00-10:00 }
+generated: { by: claude-code, at: 2026-12-02T12:00:00-10:00 }
 ---
 
 # Dialogs
@@ -138,7 +138,7 @@ Lines are not written in `npcs.ts`.
 
 - **English-only lines** (Hiroko, `hiroko_en.json`): leave `kana` out and put the English in `en` (shown in the small text, which wraps; the big line is cut every 15 characters, which would split words). `text` is the same English for the TTS; keep apostrophes out of it so the mp3 names stay plain.
 - There is no x / y: island NPCs get their spot from `placeNpcs`, Quest Island NPCs from `questIslandNpcs`.
-- **mp3 name:** `text` with `！ ! 、 , 〜 ~ 。 . ／ /` and spaces dropped, `？` kept (`またお寿司の話しよ！` → `またお寿司の話しよ.mp3`). `audioName()` in `toNPCProps.ts` and `audio_name()` in `python/gemini_tts.py` are the same rule. A missing file = the line stays silent.
+- **mp3 name:** `text` with `！ ! 、 , 〜 ~ 。 . ／ /` , the ASCII `?` and spaces dropped, full-width `？` kept (`またお寿司の話しよ！` → `またお寿司の話しよ.mp3`). `audioName()` in `toNPCProps.ts` and `audio_name()` in `python/gemini_tts.py` are the same rule. A missing file = the line stays silent.
 - **`{target}`** in `kana` / `en` is replaced by the quest's kana (Ryuuko's intro: `こんかいのおだいは` then a big `「{target}」` line whose `text` is just `{target}`, so it plays the kana's own clip). With no target, a line with `{target}` in its `kana` or `en` is left out. In `text` it cuts the line into pieces: `今回のお題は{target}` is rendered as `今回のお題は.mp3`, and in the game the line plays that clip and then the kana's own clip (`ryuuko/あ.mp3`), one after the other. A piece must be 3 characters or more, or its mp3 would replace a kana clip (`dialog.py render` stops). With no `text`, the line is silent.
 
 ### Conditions
