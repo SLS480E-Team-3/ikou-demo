@@ -68,6 +68,19 @@ export default function IslandPreview({ sensitivity, start = 1, tint = false, ve
     const [done, setDone] = useState<Record<string, string[]>>({})
     // cleared tile ids per island + ver, kept here because SavedIsland
     // unmounts while the quest island shows
+    const pendingClear = useRef<{ key: string, id: string } | null>(null)
+    const endQuest = (finished: boolean) => {
+        const p = pendingClear.current
+        pendingClear.current = null
+        if (finished && p) setDone(d => { const l = d[p.key] ?? []; return l.includes(p.id) ? d : { ...d, [p.key]: [...l, p.id] } })
+        setInQuest(false)
+    }
+    // a tile's はい parks its id in pendingClear instead of clearing it at
+    // once; the quest's own onLeave (its end talk) calls endQuest(true) and
+    // the tile is cleared, settings' "Back to Island" calls endQuest(false)
+    // and drops it, so the island comes back as it was before the quest
+    // (same tile, path still closed). A ref, not state: it only matters at
+    // the moment the quest closes, and nothing renders from it
     const savedRef = useRef(saved)
     savedRef.current = saved
     useEffect(() => {
@@ -111,9 +124,9 @@ export default function IslandPreview({ sensitivity, start = 1, tint = false, ve
     if (inQuest) return (
         <div style={{ position: 'relative', width: '100%', height: '100%', background: BUBBLE_BG }}>
             {pageTint}
-            {inQuest.group && inQuest.bridge ? <BridgeQuestIsland key={`quest-${island}`} group={inQuest.group} timerMs={inQuest.timerMs} sensitivity={sensitivity} onLeave={() => setInQuest(false)} /> : inQuest.group ? <MatchingQuestIsland key={`quest-${island}`} group={inQuest.group} timerMs={inQuest.timerMs} sensitivity={sensitivity} onLeave={() => setInQuest(false)} /> : inQuest.door ? <LeftRightQuestIsland key={`quest-${island}`} sensitivity={sensitivity} onLeave={() => setInQuest(false)} /> : inQuest.shoot ? <ShootQuestIsland key={`quest-${island}`} kana={inQuest.kana} sensitivity={sensitivity} onLeave={() => setInQuest(false)} /> : <DodgeQuestIsland key={`quest-${island}`} kana={inQuest.kana} sensitivity={sensitivity} onLeave={() => setInQuest(false)} />} {/* scene: **dodge** -> **door when quest_type is door**, mechanism: QuestPick.door */} {/* scene: **dodge** -> **shoot when quest_type is shoot**, mechanism: QuestPick.shoot */} {/* scene: **matching for every group** -> **bridge when quest_type is bridge**, mechanism: QuestPick.bridge */} {/* scene: **dodge** -> **matching when the quest has a group**, mechanism: QuestPick.group */} {/* scene: **by islandQuestType** -> **DodgeQuestIsland**, mechanism: the demo ships island 1 only */}
+            {inQuest.group && inQuest.bridge ? <BridgeQuestIsland key={`quest-${island}`} group={inQuest.group} timerMs={inQuest.timerMs} sensitivity={sensitivity} onLeave={() => endQuest(true)} /> : inQuest.group ? <MatchingQuestIsland key={`quest-${island}`} group={inQuest.group} timerMs={inQuest.timerMs} sensitivity={sensitivity} onLeave={() => endQuest(true)} /> : inQuest.door ? <LeftRightQuestIsland key={`quest-${island}`} sensitivity={sensitivity} onLeave={() => endQuest(true)} /> : inQuest.shoot ? <ShootQuestIsland key={`quest-${island}`} kana={inQuest.kana} sensitivity={sensitivity} onLeave={() => endQuest(true)} /> : <DodgeQuestIsland key={`quest-${island}`} kana={inQuest.kana} sensitivity={sensitivity} onLeave={() => endQuest(true)} />} {/* scene: **dodge** -> **door when quest_type is door**, mechanism: QuestPick.door */} {/* scene: **dodge** -> **shoot when quest_type is shoot**, mechanism: QuestPick.shoot */} {/* scene: **matching for every group** -> **bridge when quest_type is bridge**, mechanism: QuestPick.bridge */} {/* scene: **dodge** -> **matching when the quest has a group**, mechanism: QuestPick.group */} {/* scene: **by islandQuestType** -> **DodgeQuestIsland**, mechanism: the demo ships island 1 only */}
             <div style={{ position: 'absolute', top: 'calc(var(--safe-top) + 16px)', left: 'calc(var(--safe-left) + 16px)', zIndex: 5 }}>
-                <SettingsButton action={{ label: 'Back to Island', onClick: () => setInQuest(false) }} />
+                <SettingsButton action={{ label: 'Back to Island', onClick: () => endQuest(false) }} /> {/* onClick: **setInQuest(false)** -> **endQuest(false)**, reason: leaving through settings counted the tile as cleared, mechanism: endQuest(false) drops the pending tile instead of adding it to done */}
             </div>
             {/* settings: the cog at the quest's top left (the timer clock sits right of it, timerClock.tsx LEFT); "Back to Island" drops the quest like its own onLeave. zIndex 5 keeps it above the quests' flash / fade overlays (3-4) */}
             {/* <span style={{ position: 'absolute', top: 16, left: 16, zIndex: 2 }}>quest island (from island {island})</span> */} {/* label: **shown** -> **commented out**, mechanism: hidden for now; uncomment to show which island the quest came from */}
@@ -145,7 +158,7 @@ export default function IslandPreview({ sensitivity, start = 1, tint = false, ve
         <div style={{ position: 'relative', width: '100%', height: '100%' }}>
             {pageTint}
             <SavedIsland key={`${island}-${loaded.ver}`} file={loaded.file} quests={loaded.quests} tint={tint} sensitivity={sensitivity} onQuest={setInQuest}
-                done={done[`${island}-${loaded.ver}`] ?? []} onClear={id => setDone(d => { const k = `${island}-${loaded.ver}`; const l = d[k] ?? []; return l.includes(id) ? d : { ...d, [k]: [...l, id] } })} /> {/* props: **+ done, onClear**, reason: cleared tiles were lost when the quest island replaced SavedIsland, mechanism: the list lives in IslandPreview, so coming back from the quest the tile is cleared and its clear animation plays */}
+                done={done[`${island}-${loaded.ver}`] ?? []} onClear={id => { pendingClear.current = { key: `${island}-${loaded.ver}`, id } }} /> {/* onClear: **add to done at はい** -> **park in pendingClear**, reason: Back to Island completed the quest, mechanism: endQuest adds it to done only when the quest ends on its own */} {/* props: **+ done, onClear**, reason: cleared tiles were lost when the quest island replaced SavedIsland, mechanism: the list lives in IslandPreview, so coming back from the quest the tile is cleared and its clear animation plays */}
             {hudButtons} {/* hud: **none** -> **notification + library buttons**, mechanism: same column as IslandScene */}
             {islandButtons}
         </div>
