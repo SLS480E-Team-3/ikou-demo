@@ -3,6 +3,7 @@
 Updated: 2026-12-09
 
 ## Done recently
+- Boat ride direction + sea colors (2026-12-09, d764dcf, pushed): to a lower island (2 → 1) the ride goes right to left (`.back`); each cut uses the island's saved json water color (`fileSea`; cut 1 leaving, cut 2 arriving), and a late json waits on the leaving sea with no rider before cut 2. Checked 1 → 2 and 2 → 1 in the browser; not on a phone, and the late-json wait not watched.
 - Bridge quest: no word greeting during the run (2026-12-09, 21b45ce, pushed): Ryuuko's screen-wide greeting (the current word) is off while the run plays (`noGreeting` in `bridgeNpcs`); the word stays in her small bubble and `ask()` plays its clip. Checked in /MobDev/QuestBridge; the clip not heard (muted).
 - Landing holds until the island loads (2026-12-09, 7b8d513, pushed): Play preloads the island json (`islands/loadSaved.ts` `preloadSaved`) during the 3 s sail; if it is slower, the empty ocean stays until it arrives, and the game page uses the preloaded answer (no "loading…"). The boat ride already held on an empty sea. Checked in the browser with the API slowed; not on a phone.
 - Player name tag lower (2026-12-09, fd8aeff, pushed): `NAME_DROP = 10` in `Entity/playerRenderer.tsx` pushes the name under the player clear of the dark tile edge. Checked on island 1 in the browser; not on a phone.
