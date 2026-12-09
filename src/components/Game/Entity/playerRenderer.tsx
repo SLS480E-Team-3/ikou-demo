@@ -3,6 +3,8 @@
 import { UserProps } from "@/utils/schema"
 import EntityRenderer, { EntityProps, NAME_GAP, NAME_SIZE } from "./entityRenderer" // import: **+ NAME_GAP, NAME_SIZE**, mechanism: the name tag under the body matches the one above
 
+const NAME_DROP = 10 // extra world px between the body's bottom and the name, so it clears the dark tile edge under the player
+
 export type PlayerProps = {
     hatPoint?: { x: number, y: number }
     ent?: EntityProps
@@ -29,7 +31,7 @@ export default function PlayerRenderer({ velocity, maxSpeed, player }: { velocit
                     style={{
                         position: 'absolute',
                         left: player.ent.x,
-                        top: (player.ent.y ?? 0) + player.ent.h / 2 + NAME_GAP,
+                        top: (player.ent.y ?? 0) + player.ent.h / 2 + NAME_GAP + NAME_DROP, // top: **body bottom + NAME_GAP** -> **+ NAME_DROP**, reason: the name overlapped the dark tile edge under the player, mechanism: pushes the tag NAME_DROP world px further down, clear of the tile's edge
                         transform: 'translateX(-50%)',
                         fontSize: NAME_SIZE,
                         whiteSpace: 'nowrap',
