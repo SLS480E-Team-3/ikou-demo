@@ -9,7 +9,7 @@ generated: { by: claude-code, at: 2026-12-09T13:00:00-10:00 }
 
 # Supabase schema
 
-- `docs/sql/supabase-setup.sql`: the whole schema in order for a fresh project (tables, RLS, signup trigger, login lookup, seed quests, tutorials, island-editor columns and buckets).
+- `docs/sql/supabase-setup.sql`: the whole schema in order for a fresh project (islands and quests with RLS on, seed quests, island-editor columns and buckets, quest timer). No account tables.
 - `docs/sql/SQL-query.md`: every query run since, in the order to run it. New queries are appended there until deploy.
 - TypeScript side: `src/utils/schema.ts`.
 
