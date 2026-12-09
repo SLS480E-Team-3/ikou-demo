@@ -4,7 +4,7 @@ title: "Play as a Home Screen web app"
 description: "Why the game runs as a Home Screen app (2026-10-23), how to install it, and the layout rules that follow"
 resource: src/app/manifest.ts
 tags: [mobile, layout]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-12-09T10:05:00-10:00 }
 ---
 
 # Home Screen app
@@ -19,7 +19,7 @@ generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
 2. Tap ⋯ (or Share) → **View More** → **Add to Home Screen**, with **Open as Web App** on.
 3. Open it from the **Ikko** icon (the pixel cat).
 
-The icon opens the page it was added from (the manifest has no `start_url`): add it on `/` for the game, or on `/MobDev/GameScene` for the test screen.
+The icon opens the page it was added from (the manifest has no `start_url`): add it on `/` for the game, or on `/MobDev` for the test screens.
 
 ## What makes it work
 

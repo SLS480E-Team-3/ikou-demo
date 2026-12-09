@@ -4,7 +4,7 @@ title: "kosoado"
 description: "The four こそあど groups the matching quest targets (issue #8), with each word's romaji and English."
 resource: src/components/Game/data/kosoado.ts
 tags: [quests, file-def]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-12-09T10:05:00-10:00 }
 ---
 
 # kosoado
@@ -39,6 +39,5 @@ Type guard for a group key; `groupOf` reads `{ group }` from a quests row's targ
 | Topic | File | Where |
 | --- | --- | --- |
 | quests | `src/app/Game/[island]/[quest]/page.tsx` | `QuestPage` (picks matching) |
-| mobile-testing | `src/components/Game/scene/islandPreview.tsx` | `SavedIsland` `pickOf` |
 | mobile-testing | `src/app/MobDev/[screen]/screenHost.tsx` | `?group=` |
 | island-editor | `src/components/IslandEditor/panels.tsx` | `QuestForm` initial group |

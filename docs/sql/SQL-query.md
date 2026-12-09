@@ -63,3 +63,16 @@ where i.sort_order between 2 and 5
 -- Quest timer (IslandEditor "timer" field): pick timer in ms for the matching / in-between quests
 -- null = the quest's default (matching 10000, in-between 5000)
 alter table quests add column if not exists timer_ms integer;
+
+-- Drop the account tables (auth removed, 2026-12-09)
+-- No code reads them since 2026-11-30: progress lives in the browser (src/utils/progress.ts).
+-- Deletes every row in them for good. Also delete any users under Authentication → Users if you want them gone.
+drop trigger if exists on_auth_user_created on auth.users;
+drop function if exists public.handle_new_user();
+drop function if exists public.email_for_username(text);
+drop table if exists user_quests;
+drop table if exists user_islands;
+drop table if exists user_tutorials;
+drop table if exists profiles;
+drop policy if exists "quests readable by signed-in users" on quests;
+drop policy if exists "islands readable by signed-in users" on islands;

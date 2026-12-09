@@ -1,7 +1,7 @@
 // DEV
 'use client'
 
-import { ComponentType } from "react"
+import { ComponentType, useEffect } from "react" // imports: **ComponentType** -> **+ useEffect**, mechanism: GameScene redirects to /Game/<island>
 import dynamic from "next/dynamic"
 import { useRouter, useSearchParams } from "next/navigation"
 import type { ScreenType } from "../screenTypes"
@@ -15,11 +15,20 @@ const Tint = ({ color }: { color: string }) => <style>{`html, body { background-
 // background, which was white. The <style> unmounts with the screen, so the
 // /MobDev list and form screens stay white
 
+function ToGame({ island, ver }: ScreenProps) {
+    const router = useRouter()
+    useEffect(() => { router.replace(`/Game/${Math.max(1, island)}${ver === undefined ? '' : `?ver=${ver}`}`) }, [router, island, ver])
+    return null
+}
+// /MobDev/GameScene?island=N&ver=M -> /Game/N?ver=M. replace, so Back from
+// the island returns to the /MobDev list. ?sens is dropped: /Game uses
+// SENSITIVITY_DEF
+
 const SCREENS: Record<ScreenType, ComponentType<ScreenProps>> = {
-    GameScene: dynamic(() => import("@/components/Game/scene/islandPreview").then(m => {
-        const C = m.default
-        return ({ island, ver, sensitivity }: ScreenProps) => <C start={island} ver={ver} sensitivity={sensitivity} tint /> // ver: **none** -> **ver**, mechanism: passed to IslandPreview, which loads that <island>_ver<N>.json (newest when left out)
-    }), { ssr: false }), // adapter: **Tint with islandBg(start island)** -> **IslandPreview tint prop**, reason: the strips kept the first island's color after prev / next, mechanism: IslandPreview tints with the island it is showing now
+    GameScene: ToGame,
+    // GameScene: **islandPreview (a no-login copy of the island screen)** ->
+    // **redirect to /Game/<island>?ver=N**, reason: auth removed, so the real
+    // island page opens for anyone and a second island screen is not needed
     QuestDodge: dynamic(() => Promise.all([import("@/components/Game/quests/dodge/dodgeQuestIsland"), import("@/components/Game/Entity/dialogBubble")]).then(([m, { BUBBLE_BG }]) => {
         const C = m.DodgeQuestIsland
         return ({ sensitivity, onLeave }: ScreenProps) => <><Tint color={BUBBLE_BG} /><C sensitivity={sensitivity} onLeave={onLeave} /></>
@@ -53,8 +62,8 @@ const SCREENS: Record<ScreenType, ComponentType<ScreenProps>> = {
     DialogBubble: dynamic(() => import("@/components/Game/Entity/bubblePreview"), { ssr: false }),
     Library: dynamic(() => Promise.all([import("@/components/Game/scene/LibraryScene"), import("@/components/Game/scene/libraryRoom")]).then(([m, { LIB_WOOD }]) => {
         const C = m.default
-        return ({ sensitivity, onLeave }: ScreenProps) => <><Tint color={LIB_WOOD} /><C sensitivity={sensitivity} onLeave={onLeave} /></>
-    }), { ssr: false }),
+        return ({ sensitivity }: ScreenProps) => <><Tint color={LIB_WOOD} /><C sensitivity={sensitivity} /></>
+    }), { ssr: false }), // onLeave: **back to the /MobDev list** -> **LibraryScene's own back (gameHref)**, reason: every path from the library returns to the game (/Game/<last island>)
     // Library: the library room (LibraryScene), ◀ back to the /MobDev list; a book's はい still opens /Library/<shelf>/<book>
 }
 // one next/dynamic per screen type: each import() is its own chunk, and a
@@ -82,8 +91,8 @@ export default function ScreenHost({ screen }: { screen: ScreenType }) {
         </div>
     )
 }
-// full-screen host for one screen. ?island=N (default 1, IslandPreview clamps
-// it to a real island) and ?sens=X (missing or not a number = undefined, so
+// full-screen host for one screen. ?island=N (default 1; a missing island is
+// /Game's 404) and ?sens=X (missing or not a number = undefined, so
 // the scene uses SENSITIVITY_DEF). onLeave (Elena's はい on a quest) goes back
 // to the /MobDev list. The fixed inset-0 wrapper gives the scene exactly the
 // visible screen; Tint fills whatever Safari draws around it

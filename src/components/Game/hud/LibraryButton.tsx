@@ -5,10 +5,10 @@ import Link from "next/link"
 const stop = (e: React.PointerEvent) => e.stopPropagation()
 // keeps taps from reaching GameScene's pinch / stick handlers (as NotificationButton)
 
-export default function LibraryButton({ href = "/Library" }: { href?: string }) { // props: **none** -> **href?**, mechanism: the no-login island preview links to /MobDev/Library instead
+export default function LibraryButton() { // props: **href?** -> **none**, reason: islandPreview (its only user) was deleted, mechanism: /Library opens for anyone
     return (
         <Link
-            href={href}
+            href="/Library"
             aria-label="Library"
             onPointerDown={stop}
             onPointerUp={stop}

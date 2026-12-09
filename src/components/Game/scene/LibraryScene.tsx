@@ -6,7 +6,7 @@ import GameScene, { type PlayerBox } from "./gameScene"
 import { LIB_TOP, LIB_WOOD, SHELF_REACH, libraryBg, shelfBoxes } from "./libraryRoom"
 import { SHELVES, type Book, type Shelf } from "../data/library"
 import { BUBBLE_BG, BUBBLE_BOARDER, BUBBLE_BORDER_W } from "../Entity/dialogBubble"
-import { readProgress } from "@/utils/progress" // import: **none** -> **readProgress**, mechanism: the ◀ button reads the last island to go back to
+import { gameHref } from "@/utils/progress" // import: **readProgress** -> **gameHref**, mechanism: ◀ returns to /Game/<last island> // import: **none** -> **readProgress**, mechanism: the ◀ button reads the last island to go back to
 
 const FEET_H = 8
 // only the bottom FEET_H px of the body hit walls (GameScene feetH, as in the
@@ -94,7 +94,7 @@ function ShelfModal({ shelf, onClose, onRead }: { shelf: Shelf, onClose: () => v
 
 export default function LibraryScene({ onLeave, sensitivity, shelfId }: { onLeave?: () => void, sensitivity?: number, shelfId?: number }) { // props: **onLeave required** -> **onLeave?, + shelfId?**, reason: /Library is a server page now (reads ?shelf=) and can't pass a function, mechanism: no onLeave = router.push('/'); shelfId reopens that shelf
     const router = useRouter()
-    const back = onLeave ?? (() => router.push(`/Game/${readProgress().lastIsland ?? 1}`)) // back: **router.push('/')** -> **/Game/<last island>**, mechanism: / is the landing page now (issue #15), so the library's ◀ goes straight to the island last opened in this browser (island 1 if none)
+    const back = onLeave ?? (() => router.push(gameHref())) // back: **inline /Game/<last island>** -> **gameHref()**, mechanism: same target, shared helper // back: **router.push('/')** -> **/Game/<last island>**, mechanism: / is the landing page now (issue #15), so the library's ◀ goes straight to the island last opened in this browser (island 1 if none)
     const start = SHELVES.findIndex(s => s.id === shelfId)
     const startShelf = start === -1 ? null : start
     // startShelf: the shelf index a book's ◀ came back to (?shelf=<id>), else null

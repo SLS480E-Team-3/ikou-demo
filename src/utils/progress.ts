@@ -44,3 +44,11 @@ export function useProgress() {
 // the progress after mount, undefined on the server and the first render
 // (localStorage is browser-only), so a scene can wait one frame for it
 // instead of rendering a "nothing cleared" state that hydration would flip
+
+export const gameHref = () => `/Game/${readProgress().lastIsland ?? 1}`
+// where the game lives: /Game/<island> on the island last opened in this
+// browser (island 1 on a first visit). Every exit (landing Play, /Game, the
+// library's back) comes back here. Browser-only (reads localStorage), so
+// call it in a handler or effect, not during render
+// href: **/MobDev/GameScene?island=N** -> **/Game/N**, reason: the two
+// island screens were merged into /Game/<island> (islandPreview deleted)

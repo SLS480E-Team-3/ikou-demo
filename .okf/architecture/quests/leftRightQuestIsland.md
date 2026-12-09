@@ -4,7 +4,7 @@ title: "leftRightQuestIsland"
 description: "Screen shell of the Left or Right (door) quest, copied from `../ikko`: the hallway room (scene), the word sign at the top, the hp bar and the damage / door fades, on `useLeftRightTraining`."
 resource: src/components/Game/quests/leftRight/leftRightQuestIsland.tsx
 tags: [quests, file-def]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-12-09T10:05:00-10:00 }
 ---
 
 # leftRightQuestIsland
@@ -36,7 +36,6 @@ Sizes the island to the hall (`HALL_W` x `hallH()`), fills the box with `DOJO_WA
 | --- | --- | --- |
 | mobile-testing | `src/app/MobDev/[screen]/screenHost.tsx` | `SCREENS.QuestDoor` |
 | quests | `src/components/Game/scene/QuestScene.tsx` | `Island` when `questType` is `door` |
-| mobile-testing | `src/components/Game/scene/islandPreview.tsx` | saved-island quest with `quest_type` `door` |
 
 ### `Training`, `Hud`, `Bar` (local)
 

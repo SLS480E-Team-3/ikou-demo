@@ -4,7 +4,7 @@ title: "bridgeQuestIsland"
 description: "Screen shell of the bridge quest: the matching quest's square dojo and timer clock on `useBridgeTraining`, a drawing layer while the timer runs, and a blackout."
 resource: src/components/Game/quests/bridge/bridgeQuestIsland.tsx
 tags: [quests, file-def]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-12-09T10:05:00-10:00 }
 ---
 
 # bridgeQuestIsland
@@ -38,7 +38,6 @@ Measures the box once, makes a square island one screen tall, stops any BGM and 
 | --- | --- | --- |
 | mobile-testing | `src/app/MobDev/[screen]/screenHost.tsx` | `SCREENS.QuestBridge` (`?group=`) |
 | quests | `src/components/Game/scene/QuestScene.tsx` | `Grouped` when `questType` is `bridge` |
-| mobile-testing | `src/components/Game/scene/islandPreview.tsx` | saved-island quest with `quest_type` `bridge` |
 
 ### `Training`, `Hud`, `Bar` (local)
 

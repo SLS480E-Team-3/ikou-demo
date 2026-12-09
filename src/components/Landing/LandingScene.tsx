@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import EntityRenderer, { ENT_W, ENT_H } from "@/components/Game/Entity/entityRenderer"
-import { readProgress } from "@/utils/progress"
+import { gameHref } from "@/utils/progress" // imports: **readProgress** -> **gameHref**, mechanism: Play opens /Game/<last island>
 import styles from "./landing.module.css"
 
 const NPC_COLOR = 'plum'
@@ -24,7 +24,7 @@ export default function LandingScene() {
 
     const play = () => {
         if (leaving) return
-        const target = `/Game/${readProgress().lastIsland ?? 1}`
+        const target = gameHref() // target: **inline /Game/<last island>** -> **gameHref()**, mechanism: the same helper /Game and the library use
         setLeaving(true)
         router.prefetch(target)
         timer.current = setTimeout(() => router.push(target), SAIL_MS)

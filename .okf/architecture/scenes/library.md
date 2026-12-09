@@ -4,7 +4,7 @@ title: "Scene: library"
 description: "The library room (/Library): five bookshelves, the shelf prompt and modal, and the book pages /Library/<shelf>/<book>"
 resource: src/components/Game/scene/LibraryScene.tsx
 tags: [scene, library, routing]
-generated: { by: claude-code, at: 2026-12-02T16:10:53-10:00 }
+generated: { by: claude-code, at: 2026-12-09T10:05:00-10:00 }
 ---
 
 # Scene: library
@@ -33,4 +33,4 @@ Five 72 x 128 cases stand in the solid back wall's face, 32 px apart (`shelfBoxe
 3. Tap a cover → its title and description, "read this book?" はい / いいえ.
 4. はい → `/Library/<shelf id>/<book id>` (`src/app/Library/[shelf]/[book]/page.tsx`, server): header in the shelf color with ◀ back to `/Library?shelf=<id>` (the player spawns at that shelf with its modal open; `/Library` is a server page reading `searchParams`), then each line as Japanese, romaji, English and an optional note. Unknown ids → 404.
 
-◀ in the room calls `onLeave`: `/Game/<last island>` on `/Library`, the list on `/MobDev/Library`.
+◀ in the room goes to `gameHref()` (`/Game/<last island>`) on both `/Library` and `/MobDev/Library`.

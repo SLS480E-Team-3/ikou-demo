@@ -1,10 +1,16 @@
 'use client'
-import GameScene from "@/components/Game/scene/gameScene"; // import: **MobileGameScene** -> **GameScene**, mechanism: MobileGameScene was merged into GameScene, which now has the joystick and pinch built in
+import { useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { gameHref } from "@/utils/progress"
 
 export default function Game() {
-    return (
-        <div style={{ width: '100%', height: '100lvh' }}> {/* height: **100dvh** -> **100lvh**, reason: iPhone Safari showed a white strip under the floating URL bar, mechanism: dvh stops at the bar's top edge, lvh is the full-screen height, so the world renders under the glass bar and shows through it; touchAction none on the scene keeps the extra height from scrolling */}
-            <GameScene/>
-        </div>
-    ) // render: **bare <MobileGameScene/>** -> **inside a 100dvh wrapper**, reason: the page was a white screen, mechanism: GameScene is height 100% of its parent, and body has no height (it just wraps its content), so the scene measured 0px tall; the wrapper gives it the visible viewport's height (100dvh tracks the mobile browser bars), same as Game/[island]/page.tsx
+    const router = useRouter()
+    useEffect(() => { router.replace(gameHref()) }, [router])
+    return null
 }
+// page: **a bare GameScene with no island (test map)** -> **redirect to the
+// island last opened in this browser (island 1 on a first visit)**, reason:
+// auth removed, so /Game/<island> is the one island screen everyone uses,
+// mechanism: same target as the landing page's Play; replace keeps /Game
+// out of the back history. Game/layout.tsx paints the background green
+// meanwhile

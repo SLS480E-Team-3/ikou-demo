@@ -7,7 +7,7 @@ export type PlayerProps = {
     hatPoint?: { x: number, y: number }
     ent?: EntityProps
     name?: UserProps['name']
-    island?: UserProps['island'],
+    // island: **UserProps['island']** -> **removed**, reason: auth removed, mechanism: no per-player island rows
     color?: UserProps['color'],
 
     talking?: boolean // talking is by defalut false

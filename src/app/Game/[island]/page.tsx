@@ -1,14 +1,23 @@
 import { notFound } from "next/navigation"
 import IslandScene, { type IslandSceneProps } from "@/components/Game/scene/IslandScene"
 import { adminClient } from "@/utils/supabase"
-import { latestIslandFile } from "@/utils/islandFiles"
+import { latestIslandFile, readIslandFile } from "@/utils/islandFiles" // imports: **latestIslandFile** -> **+ readIslandFile**, mechanism: ?ver=N loads that saved version
 
 export default async function GameLevel({
     params,
+    searchParams,
 }: {
     params: Promise<{ island: string }>
+    searchParams: Promise<{ ver?: string }>
 }) {
     const { island } = await params
+    const verParam = (await searchParams).ver
+    const ver = verParam === undefined || verParam === '' ? undefined : Number(verParam)
+    // ?ver=N plays saved version N, ?ver=0 the code's map (islands.ts), no
+    // ?ver (or a bad one) the newest saved version
+    // searchParams: **none** -> **?ver**, reason: /MobDev/GameScene (the
+    // no-login islandPreview) was folded into this page, mechanism: its
+    // ?ver= option moved here
     const islandId = Number(island)
     if (!Number.isInteger(islandId)) notFound()
     // /Game/abc -> 404 instead of a query with NaN
@@ -28,7 +37,7 @@ export default async function GameLevel({
     const props: IslandSceneProps = {
         islandId,
         quests,
-        layout: await latestIslandFile(islandId).catch(() => null) ?? undefined,
+        layout: ver === 0 ? undefined : await (ver !== undefined && Number.isInteger(ver) && ver > 0 ? readIslandFile(islandId, ver) : latestIslandFile(islandId)).catch(() => null) ?? undefined, // layout: **newest** -> **?ver picks it**, mechanism: see ver above
     }
     return <IslandScene {...props} />
 }

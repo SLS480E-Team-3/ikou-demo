@@ -4,7 +4,7 @@ title: "Source layout"
 description: "Which folder holds what in src/, docs/ and public/, and where a new file goes"
 resource: src/
 tags: [layout, structure]
-generated: { by: claude-code, at: 2026-12-02T16:10:53-10:00 }
+generated: { by: claude-code, at: 2026-12-09T10:05:00-10:00 }
 verified: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
 ---
 
@@ -16,7 +16,7 @@ Why it is shaped this way: [Game folder layout](../decisions/game-folder-layout.
 | Folder | Holds |
 | --- | --- |
 | `src/app/` | Next.js routes. Pages (server) do the checks and Supabase work, then hand props to the scenes. `api/` has the route handlers. See [Page relations](page-relations.md) |
-| `src/components/Game/scene/` | Scene shells: `gameScene.tsx` (world, background, frame tick), `Scene.tsx`, `IslandScene.tsx`, `QuestScene.tsx`, `islandPreview.tsx` (no-login preview), `LibraryScene.tsx` + `libraryRoom.ts` ([library](scenes/library.md)) |
+| `src/components/Game/scene/` | Scene shells: `gameScene.tsx` (world, background, frame tick), `Scene.tsx`, `IslandScene.tsx`, `QuestScene.tsx`, `LibraryScene.tsx` + `libraryRoom.ts` ([library](scenes/library.md)) |
 | `src/components/Game/quests/` | One folder per quest type (`bridge`, `dodge`, `inBetween`, `leftRight`, `matching`, `shoot`), each with `<name>QuestIsland.tsx` (screen shell) and `<name>Training.ts` (game logic). Shared: `training.ts`, `tutorial.ts` |
 | `src/components/Game/hud/` | On-screen widgets: `timerClock`, `MuteButton`, `sprintHint`, `keyHintButton`, `questComplete`, `NotificationButton`, `LibraryButton` |
 | `src/components/Game/data/` | Word pools: `kana.ts`, `kosoado.ts`, `verbs.ts`, `library.ts` (shelves and books) |
@@ -46,6 +46,6 @@ The guides, scene notes and per-file definitions that used to be in `docs/` live
 - `histories/`: session notes (archive).
 
 ## Where a new file goes
-- New quest type `foo`: `quests/foo/fooQuestIsland.tsx` + `quests/foo/fooTraining.ts`, registered in `scene/QuestScene.tsx` and `scene/islandPreview.tsx`.
+- New quest type `foo`: `quests/foo/fooQuestIsland.tsx` + `quests/foo/fooTraining.ts`, registered in `scene/QuestScene.tsx`.
 - New overlay or control drawn over the scene: `hud/`.
 - New vocabulary list: `data/`.

@@ -12,4 +12,4 @@ export function adminClient() {
 // secret key = service_role, bypasses RLS. Server-only: never import this
 // file from a 'use client' component (SUPABASE_SECRET_KEY has no
 // NEXT_PUBLIC_ prefix, so Next wouldn't bundle it anyway, it would just be
-// undefined). Used for username lookups that anon/authenticated can't do
+// undefined). The only client: every read is server-side
