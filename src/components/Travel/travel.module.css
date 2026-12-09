@@ -28,6 +28,15 @@
    past the right edge (half the screen + half the 192px boat + margin) in
    3s (CUT_MS in TravelScene.tsx), linear so the boat cruises at one speed */
 
+.back {
+  animation-direction: reverse;
+}
+.back .boat {
+  transform: scaleX(-1);
+}
+/* going to a lower island (2 -> 1): the same crossing played right to
+   left, with the boat mirrored so its bow leads (the sprite's bow is right) */
+
 .bob {
   animation: bob 4s infinite;
 }

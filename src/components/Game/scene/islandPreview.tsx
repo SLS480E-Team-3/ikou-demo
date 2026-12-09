@@ -24,7 +24,7 @@ import SettingsButton, { type SettingsAction } from "@/components/Game/hud/Setti
 import { isQuestCleared, setQuestCleared } from "@/components/Game/quests/questCleared" // imports: **+ questCleared**, mechanism: Back to Island asks only while the quest is unfinished
 import { useRouter } from "next/navigation" // imports: **+ useRouter**, mechanism: the island's settings "Back to Home" pushes /
 import { setLastIsland } from "@/utils/progress" // imports: **+ setLastIsland**, mechanism: see the effect under island
-import TravelScene from "@/components/Travel/TravelScene" // imports: **+ TravelScene**, mechanism: prev / next play the boat ride while the next island loads
+import TravelScene, { fileSea } from "@/components/Travel/TravelScene" // imports: **+ TravelScene**, mechanism: prev / next play the boat ride while the next island loads
 import { loadSaved, takePreloaded, clearPreloaded, type Saved } from "@/components/Game/islands/loadSaved" // imports: **local loadSaved** -> **islands/loadSaved**, mechanism: the landing page preloads the start island during its sail
 import { questDescription } from "@/components/Game/islands/questDescription" // imports: **+ questDescription**, mechanism: the tile's start bubble says what its quest teaches
 // imports: **none** -> **islandFile, layoutNpcs, useTileWalk**, mechanism: /MobDev plays the island's saved <island>_ver<N>.json like /Game does
@@ -108,6 +108,7 @@ export default function IslandPreview({ sensitivity, start = 1, tint = false, ve
     if (travel) return (
         <div style={{ position: 'relative', width: '100%', height: '100%' }}>
             <TravelScene<Saved> key={`${travel.from}-${travel.to}`} from={travel.from} to={travel.to} tint={tint} fill
+                fromSea={fileSea(loaded?.file)} seaOf={s => fileSea(s.file)} // sea: **the code's seaColor** -> **the saved files' water**, mechanism: cut 1 = the island on screen's lowest band, cut 2 = the loaded island's
                 load={to => loadSaved(to, to === start ? ver : undefined)}
                 onArrive={s => { if (s) setSaved(s); setIsland(travel.to); setTravel(null) }} />
         </div>

@@ -24,7 +24,7 @@ Types used: Overview, Component, Decision, Playbook, Dataset.
 * [Scene: library](architecture/scenes/library.md) - The library room (/Library): five bookshelves, the shelf prompt and modal, and the book pages /Library/<shelf>/<book>
 * [Scene: kosoado-meadow (island 2)](architecture/scenes/kosoado-meadow.md) - Sections, props and build notes of the kosoado-meadow scene (built 2026-10-22 from reused sprites)
 * [Scene: port-town (island 4)](architecture/scenes/port-town.md) - Sections, props and build notes of the port-town scene (built 2026-10-22 from reused sprites)
-* [Scene: island travel (boat ride)](architecture/scenes/travel.md) - The island-to-island boat ride: two left-to-right cuts in the leaving and arriving sea colors on prev / next while the next island loads
+* [Scene: island travel (boat ride)](architecture/scenes/travel.md) - The island-to-island boat ride: two cuts in the leaving and arriving sea colors on prev / next (left to right going up, right to left going down) while the next island loads
 * [Scene: tropical-island](architecture/scenes/tropical-island.md) - Sections, props and build notes of the tropical-island scene (built)
 * [Scene: volcano (island 5, final-boss lair)](architecture/scenes/volcano.md) - Sections, props and build notes of the volcano scene (placeholder, built 2026-10-22 from ../ikko's volcano scene plus island 1's volcano props)
 
