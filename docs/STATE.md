@@ -3,6 +3,7 @@
 Updated: 2026-12-09
 
 ## Done recently
+- Landing holds until the island loads (2026-12-09, 7b8d513, pushed): Play preloads the island json (`islands/loadSaved.ts` `preloadSaved`) during the 3 s sail; if it is slower, the empty ocean stays until it arrives, and the game page uses the preloaded answer (no "loading…"). The boat ride already held on an empty sea. Checked in the browser with the API slowed; not on a phone.
 - Player name tag lower (2026-12-09, fd8aeff, pushed): `NAME_DROP = 10` in `Entity/playerRenderer.tsx` pushes the name under the player clear of the dark tile edge. Checked on island 1 in the browser; not on a phone.
 - TAP ME!! + role bubbles (2026-12-09, 3447cfc + 099cde1, pushed): a bobbing `HintBubble` (`Entity/hintBubble.tsx`) says TAP ME!! over the idle player on a tile path (hides during the ask, walks and the clear animation), and draws the NPC role tags (Start Quest / Instruction / Back to Island) under the NPCs, tail up, 5 px font. Checked on island 1 and its quest in the browser; not yet on a phone.
 - Settings cog + modal (2026-12-09, 50febb2 + afd87e7, pushed): `hud/SettingsButton.tsx` at the top left of the island ("Back to Home" → `/`) and of every quest ("Back to Island"); tap or Esc opens, ✕ or Esc closes. Back to Island leaves without clearing the tile (cleared only when the quest ends on its own). Quest clock moved right (LEFT 16 → 68). Checked in the browser on island 1 (dodge quest); not on a phone or the other quest types; the game pauses while the modal is open (`scene/pause.ts`, 2a928f2, pushed; checked on island 1, not inside a running quest timer).
@@ -18,7 +19,7 @@ Updated: 2026-12-09
 - Nothing half-done.
 
 ## Next
-1. Check the Vercel redeploy (no side links, Play → `/MobDev/GameScene`, boat ride on prev / next) and the ride as a Home Screen app on a phone.
+1. Check the Vercel redeploy (no side links, Play → `/MobDev/GameScene` with the hold, boat ride on prev / next) and the ride as a Home Screen app on a phone.
 2. Plan each island's real quests in its GitHub issue ("Island 2" #2 … "Island 5" #5); they run placeholder dodge quests until then.
 
 ## Blockers / open questions
