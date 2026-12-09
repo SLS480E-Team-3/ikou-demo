@@ -31,10 +31,6 @@ Early scaffold stage — routing/layout and a placeholder form/nav exist (`src/a
 
 Branch name is `IssueX` for issue #X (ex: issue #1 → branch name `Issue1`). This is a denotation, not an order.
 
-## Commit and merge
-
-When I ask you to commit or merge, that also means: push it, and rewrite `docs/STATE.md` (the commit hash, "pushed", and what is still unchecked).
-
 ## Plan mode
 
 Every plan includes a parallelism section that follows the Parallelism rules below:
