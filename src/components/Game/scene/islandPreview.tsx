@@ -20,6 +20,8 @@ import { layoutNpcs, type LayoutQuest } from "@/components/Game/islands/layoutNp
 import { useTileWalk } from "@/components/Game/islands/tiles"
 import NotificationButton from "@/components/Game/hud/NotificationButton" // imports: **none** -> **NotificationButton, LibraryButton**, mechanism: the preview shows IslandScene's top-left buttons too
 import LibraryButton from "@/components/Game/hud/LibraryButton"
+import SettingsButton from "@/components/Game/hud/SettingsButton" // imports: **+ SettingsButton**, mechanism: the cog at the top left of the island and the quest
+import { useRouter } from "next/navigation" // imports: **+ useRouter**, mechanism: the island's settings "Back to Home" pushes /
 import { setLastIsland } from "@/utils/progress" // imports: **+ setLastIsland**, mechanism: see the effect under island
 import TravelScene from "@/components/Travel/TravelScene" // imports: **+ TravelScene**, mechanism: prev / next play the boat ride while the next island loads
 import { questDescription } from "@/components/Game/islands/questDescription" // imports: **+ questDescription**, mechanism: the tile's start bubble says what its quest teaches
@@ -51,6 +53,7 @@ const loadSaved = async (island: number, ver?: number): Promise<Saved> => {
 // no quests = NPCs just talk), but its error is kept for the label
 
 export default function IslandPreview({ sensitivity, start = 1, tint = false, ver }: { sensitivity?: number, start?: number, tint?: boolean, ver?: number }) { // props: **+ ver**, mechanism: ?ver=N opens that saved version of the start island (0 = the code's map); left out = the newest // props: **sensitivity, start** -> **+ tint**, reason: the page color around the scene stayed on the first island after next ▶, mechanism: tint is drawn here, where the current island is known // props: **sensitivity** -> **+ start, sensitivity optional**, mechanism: /MobDev/GameScene?island=N opens on island N; GameScene falls back to SENSITIVITY_DEF // props: **sensitivity** -> **+ start, sensitivity optional**, mechanism: /MobDev/GameScene?island=N opens on island N; GameScene falls back to SENSITIVITY_DEF
+    const router = useRouter()
     const [island, setIsland] = useState(Math.min(ISLAND_COUNT, Math.max(1, start)))
     useEffect(() => { setLastIsland(island) }, [island])
     // remembers the island on screen, so the landing's Play and the
@@ -109,6 +112,10 @@ export default function IslandPreview({ sensitivity, start = 1, tint = false, ve
         <div style={{ position: 'relative', width: '100%', height: '100%', background: BUBBLE_BG }}>
             {pageTint}
             {inQuest.group && inQuest.bridge ? <BridgeQuestIsland key={`quest-${island}`} group={inQuest.group} timerMs={inQuest.timerMs} sensitivity={sensitivity} onLeave={() => setInQuest(false)} /> : inQuest.group ? <MatchingQuestIsland key={`quest-${island}`} group={inQuest.group} timerMs={inQuest.timerMs} sensitivity={sensitivity} onLeave={() => setInQuest(false)} /> : inQuest.door ? <LeftRightQuestIsland key={`quest-${island}`} sensitivity={sensitivity} onLeave={() => setInQuest(false)} /> : inQuest.shoot ? <ShootQuestIsland key={`quest-${island}`} kana={inQuest.kana} sensitivity={sensitivity} onLeave={() => setInQuest(false)} /> : <DodgeQuestIsland key={`quest-${island}`} kana={inQuest.kana} sensitivity={sensitivity} onLeave={() => setInQuest(false)} />} {/* scene: **dodge** -> **door when quest_type is door**, mechanism: QuestPick.door */} {/* scene: **dodge** -> **shoot when quest_type is shoot**, mechanism: QuestPick.shoot */} {/* scene: **matching for every group** -> **bridge when quest_type is bridge**, mechanism: QuestPick.bridge */} {/* scene: **dodge** -> **matching when the quest has a group**, mechanism: QuestPick.group */} {/* scene: **by islandQuestType** -> **DodgeQuestIsland**, mechanism: the demo ships island 1 only */}
+            <div style={{ position: 'absolute', top: 'calc(var(--safe-top) + 16px)', left: 'calc(var(--safe-left) + 16px)', zIndex: 5 }}>
+                <SettingsButton action={{ label: 'Back to Island', onClick: () => setInQuest(false) }} />
+            </div>
+            {/* settings: the cog at the quest's top left (the timer clock sits right of it, timerClock.tsx LEFT); "Back to Island" drops the quest like its own onLeave. zIndex 5 keeps it above the quests' flash / fade overlays (3-4) */}
             {/* <span style={{ position: 'absolute', top: 16, left: 16, zIndex: 2 }}>quest island (from island {island})</span> */} {/* label: **shown** -> **commented out**, mechanism: hidden for now; uncomment to show which island the quest came from */}
         </div>
     )
@@ -125,6 +132,7 @@ export default function IslandPreview({ sensitivity, start = 1, tint = false, ve
     // version is showing under the island number
     const hudButtons = (
         <div style={{ position: 'absolute', top: 'calc(var(--safe-top) + 16px)', left: 16, zIndex: 2, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <SettingsButton action={{ label: 'Back to Home', onClick: () => router.push('/') }} /> {/* column: **notification, library** -> **settings first**, mechanism: the cog takes the top-left corner; "Back to Home" opens the landing page */}
             <NotificationButton />
             <LibraryButton href="/MobDev/Library" />
         </div>

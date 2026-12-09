@@ -18,7 +18,7 @@ Why it is shaped this way: [Game folder layout](../decisions/game-folder-layout.
 | `src/app/` | Next.js routes. Pages (server) do the checks and Supabase work, then hand props to the scenes. `api/` has the route handlers. See [Page relations](page-relations.md) |
 | `src/components/Game/scene/` | Scene shells: `gameScene.tsx` (world, background, frame tick), `Scene.tsx`, `islandPreview.tsx` (the demo game, `/MobDev/GameScene`), `LibraryScene.tsx` + `libraryRoom.ts` ([library](scenes/library.md)) |
 | `src/components/Game/quests/` | One folder per quest type (`bridge`, `dodge`, `inBetween`, `leftRight`, `matching`, `shoot`), each with `<name>QuestIsland.tsx` (screen shell) and `<name>Training.ts` (game logic). Shared: `training.ts`, `tutorial.ts` |
-| `src/components/Game/hud/` | On-screen widgets: `timerClock`, `MuteButton`, `sprintHint`, `keyHintButton`, `NotificationButton`, `LibraryButton` |
+| `src/components/Game/hud/` | On-screen widgets: `timerClock`, `MuteButton`, `sprintHint`, `keyHintButton`, `NotificationButton`, `LibraryButton`, `SettingsButton` (cog + modal, Esc toggles) |
 | `src/components/Game/data/` | Word pools: `kana.ts`, `kosoado.ts`, `verbs.ts`, `library.ts` (shelves and books) |
 | `src/components/Game/Entity/` | Player / NPC renderers, dialog bubble, voice playback |
 | `src/components/Game/Object/` | Placed objects and their renderer: [Objects and background](objects-and-background.md) |

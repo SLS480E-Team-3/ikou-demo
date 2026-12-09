@@ -13,7 +13,7 @@ const HAND_H = 13
 const FACE_C = FACE_PX / 2
 const PIVOT = { x: 2.5, y: 10.5 }
 const HAND_DEG = -53.13
-const LEFT = 16
+const LEFT = 68 // LEFT: **16** -> **68**, reason: the settings cog took the quest's top-left corner, mechanism: 16 + 44 (cog) + 8 gap; the counter and ammo read CLOCK_LEFT, so they move with it
 const TOP = 16
 // art px: the face's center, the hand's pivot (the middle of the square at
 // its bottom left) and its rest angle (it points up right, atan(12 / 9) =
