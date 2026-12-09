@@ -4,7 +4,7 @@ title: "Quest tutorials (Hiroko)"
 description: "Hiroko's tutorial for each quest type: what the player sees, the files, and the seen flag"
 resource: src/components/Game/quests/tutorial.ts
 tags: [quests, tutorial]
-generated: { by: claude-code, at: 2026-11-30T15:00:00-10:00 }
+generated: { by: claude-code, at: 2026-12-09T12:30:00-10:00 }
 ---
 
 # Quest tutorials (Hiroko)
@@ -30,7 +30,7 @@ Every quest type has a tutorial, given in dialog only by **Hiroko**. She stands 
 | Voice | `hiroko_en` in `python/voices.json`, an English copy of `hiroko`; mp3s in `public/dialog/hiroko_en/` |
 | Logic | `src/components/Game/quests/tutorial.ts`: `useTutorial(type, active, props)` and `useMergedTalk(...)` |
 | Islands | `questIsland.tsx` (original), `dodgeQuestIsland.tsx`, `shootQuestIsland.tsx`, `leftRightQuestIsland.tsx` (door), `matchingQuestIsland.tsx`, `inBetweenQuestIsland.tsx`, `bridgeQuestIsland.tsx` (Hiroko stands left of Ryuuko there): optional `tutorial` prop |
-| Seen flag | The browser's progress (`tutorials` in `src/utils/progress.ts`, [no accounts](../decisions/no-accounts.md)); `QuestScene` reads it and `markTutorialSeen` writes it. The old `user_tutorials` table is unused |
+| Seen flag | The browser's progress (`tutorials` in `src/utils/progress.ts`, [no accounts](../decisions/no-accounts.md)); `markTutorialSeen` writes it, but nothing passes the `tutorial` prop since `QuestScene` was deleted (2026-12-09). The old `user_tutorials` table is unused |
 
 ## How it works
 
@@ -41,8 +41,7 @@ Every quest type has a tutorial, given in dialog only by **Hiroko**. She stands 
   - `ask`: the question, as a `quest` talk with choices.
   - `teach`: the tutorial, as a `default` talk.
   - `bye`: the hand-off line, then back to `teach`.
-- **No account** (`/MobDev/Quest*`, MobileTester): no `tutorial` prop, so she asks every time.
-- **Real game:** on `/Game/[island]/[quest]`, `QuestScene` reads whether this quest type's tutorial was answered from the browser's progress and saves the answer there.
+- **Every screen** (`/MobDev/GameScene`, `/MobDev/Quest*`, MobileTester): no `tutorial` prop, so she asks every time.
 
 ## English lines
 

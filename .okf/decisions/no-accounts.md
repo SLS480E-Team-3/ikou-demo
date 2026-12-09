@@ -4,7 +4,7 @@ title: No accounts (auth removed)
 description: Why the game has no login since 2026-11-30, and where player progress lives instead
 resource: src/utils/progress.ts
 tags: [auth, progress, supabase]
-generated: { by: claude-code, at: 2026-12-09T10:05:00-10:00 }
+generated: { by: claude-code, at: 2026-12-09T12:30:00-10:00 }
 ---
 
 # No accounts (auth removed)
@@ -18,9 +18,9 @@ generated: { by: claude-code, at: 2026-12-09T10:05:00-10:00 }
 - No points and no island unlocking. The name tag is always "Player".
 
 ## Left in place
-- The Supabase tables `profiles`, `user_islands`, `user_quests`, `user_tutorials` and their SQL ([schema](../data/supabase-schema.md)) are unused now but not dropped.
-- `@supabase/ssr` was uninstalled and the account SQL removed from `src/utils/schema.ts` (2026-12-09); the drop for the old tables is the last block of `docs/sql/SQL-query.md`.
-- The no-login island copy `islandPreview.tsx` was deleted (2026-12-09): `/Game/<island>` is the one island screen, and `/MobDev/GameScene` redirects to it.
+- The Supabase tables `profiles`, `user_islands`, `user_quests`, `user_tutorials` ([schema](../data/supabase-schema.md)) are unused; the drop is the last block of `docs/sql/SQL-query.md`, not run yet.
+- `@supabase/ssr` was uninstalled and the account SQL removed from `src/utils/schema.ts` (2026-12-09).
+- The account-era game pages `/Game/*` (IslandScene, QuestScene, questComplete) were deleted (2026-12-09): the demo plays on `/MobDev/GameScene`, and every path returns there ([page relations](../architecture/page-relations.md)).
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is no longer read by the code; `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` are.
 
 Progress does not follow a player to another browser or device.

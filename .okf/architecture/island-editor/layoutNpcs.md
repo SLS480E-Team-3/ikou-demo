@@ -4,7 +4,7 @@ title: "layoutNpcs"
 description: "Turns a saved island's NPCs into the `NPCProps` GameScene draws, with the quest picked in the editor."
 resource: src/components/Game/islands/layoutNpcs.ts
 tags: [island-editor, file-def]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-12-09T12:30:00-10:00 }
 ---
 
 # layoutNpcs
@@ -34,5 +34,4 @@ Builds each NPC from `NPC_SCRIPTS[npc]` at its saved spot. With a `questId` that
 
 | Topic | File | Where |
 | --- | --- | --- |
-| game | `src/components/Game/scene/IslandScene.tsx` | `npcs` when `layout` is set |
 | island-editor | `src/components/IslandEditor/phoneView.tsx` | `scene` memo |

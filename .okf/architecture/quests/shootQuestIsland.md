@@ -4,7 +4,7 @@ title: "shootQuestIsland"
 description: "Screen shell of the shooting quest (copied from `../ikko`): a dojo 2x the screen wide (1x on a screen 768 px or wider, the web) and 1.5x tall, with the timer clock, Ryuuko's hp bar and the damage flash, on `useShootTraining`."
 resource: src/components/Game/quests/shoot/shootQuestIsland.tsx
 tags: [quests, file-def]
-generated: { by: claude-code, at: 2026-12-09T10:05:00-10:00 }
+generated: { by: claude-code, at: 2026-12-09T12:30:00-10:00 }
 ---
 
 # shootQuestIsland
@@ -36,7 +36,7 @@ Measures the box once, sizes the island, stops any BGM and renders the training.
 | Topic | File | Where |
 | --- | --- | --- |
 | mobile-testing | `src/app/MobDev/[screen]/screenHost.tsx` | `SCREENS.QuestShoot` |
-| quests | `src/components/Game/scene/QuestScene.tsx` | `Island` when `questType` is `shoot` |
+| mobile-testing | `src/components/Game/scene/islandPreview.tsx` | saved-island quest with `quest_type` `shoot` |
 
 ### `Training`, `Hud`, `Bar` (local)
 

@@ -4,7 +4,7 @@
 Updated: 2026-12-09
 
 ## Done recently
-- One island screen (2026-12-09, uncommitted on `main`): `islandPreview.tsx` deleted; `/MobDev/GameScene` and `/Game` redirect to `/Game/<island>`, which takes `?ver=N`. Landing Play and the library's ◀ use `gameHref()` (`/Game/<last island>`, `src/utils/progress.ts`). Auth leftovers removed: `@supabase/ssr`, account types/SQL in `src/utils/schema.ts`; drop SQL for the old tables appended to `docs/sql/SQL-query.md` (not run yet).
+- Demo game = `/MobDev/GameScene` (2026-12-09): `/Game/*` deleted (IslandScene, QuestScene, questComplete, utils/islands.ts). Landing Play and the library's ◀ go to `gameHref()` = `/MobDev/GameScene?island=<last island>`. Auth leftovers removed (`@supabase/ssr`, account SQL in `schema.ts`). Note: commit 152a72b (another session) had merged everything into `/Game` instead; the fix on top of it is uncommitted.
 - Landing page (2026-12-02, issue #15, branch `Issue15`): `/` is a title screen with the logo, Play and a floating NPC; Play sails the NPC right for 3 s, then opens the last island (`.okf/architecture/scenes/landing.md`). Not yet checked as a Home Screen app on a phone.
 - Auth removed (2026-11-30): no accounts, every page open, progress in browser localStorage (`.okf/decisions/no-accounts.md`).
 - Library (2026-11-30): book button on the island → `/Library` with 5 shelves, shelf modal, book pages (`.okf/architecture/scenes/library.md`). Shelf 5 content TBD.

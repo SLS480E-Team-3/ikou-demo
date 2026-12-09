@@ -4,7 +4,7 @@ title: "screenHost"
 description: "Client host that lazy-loads one screen and renders it full-screen with the URL settings."
 resource: src/app/MobDev/[screen]/screenHost.tsx
 tags: [mobile-testing, file-def]
-generated: { by: claude-code, at: 2026-12-09T10:05:00-10:00 }
+generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
 ---
 
 # screenHost
@@ -39,11 +39,11 @@ Reads `?island` (int, default 1), `?ver` (saved island version for GameScene; mi
 
 ### `SCREENS` (module const)
 
-`Record<ScreenType, ComponentType<ScreenProps>>`; each value is `next/dynamic(..., { ssr: false })`. Quest and island entries adapt `ScreenProps` to the component's own props; form pages take none. `GameScene` is `ToGame`: `router.replace('/Game/<island>?ver=<ver>')` (the no-login islandPreview was deleted on 2026-12-09). `QuestMatching` (issue #8) loads `MatchingQuestIsland` the same way as `QuestDodge`; `QuestInBetween` (issue #12) loads `InBetweenQuestIsland` the same way; `QuestBridge` loads `BridgeQuestIsland` with `?group=` like `QuestMatching`; `QuestShoot` loads `ShootQuestIsland` the same way as `QuestDodge`; `QuestDoor` loads `LeftRightQuestIsland` with `Tint` set to `DOJO_WALL`, the brown its shell fills the screen with.
+`Record<ScreenType, ComponentType<ScreenProps>>`; each value is `next/dynamic(..., { ssr: false })`. Quest and island entries adapt `ScreenProps` to the component's own props; form pages take none. `QuestMatching` (issue #8) loads `MatchingQuestIsland` the same way as `QuestDodge`; `QuestInBetween` (issue #12) loads `InBetweenQuestIsland` the same way; `QuestBridge` loads `BridgeQuestIsland` with `?group=` like `QuestMatching`; `QuestShoot` loads `ShootQuestIsland` the same way as `QuestDodge`; `QuestDoor` loads `LeftRightQuestIsland` with `Tint` set to `DOJO_WALL`, the brown its shell fills the screen with.
 
 ### `Tint`
 
-`({ color }) => <style>`: sets `html, body` background to `color` while the screen is mounted, so Safari's status-bar strip and the area under its URL bar match the scene. Quests use `BUBBLE_BG` (loaded inside the quest chunk). GameScene is `ToGame`, which only redirects, so it needs no tint (`Game/layout.tsx` paints `/Game`).
+`({ color }) => <style>`: sets `html, body` background to `color` while the screen is mounted, so Safari's status-bar strip and the area under its URL bar match the scene. Quests use `BUBBLE_BG` (loaded inside the quest chunk). GameScene instead passes `tint` to IslandPreview, which paints the current island's color (or the quest cream) so it follows prev / next.
 
 ### `toNum`
 

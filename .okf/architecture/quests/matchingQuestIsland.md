@@ -4,7 +4,7 @@ title: "matchingQuestIsland"
 description: "Screen shell of the matching quest: the dodge quest's square dojo, its damage flash and the timer clock (`timerClock.tsx`), on `useMatchingTraining`."
 resource: src/components/Game/quests/matching/matchingQuestIsland.tsx
 tags: [quests, file-def]
-generated: { by: claude-code, at: 2026-12-09T10:05:00-10:00 }
+generated: { by: claude-code, at: 2026-12-09T12:30:00-10:00 }
 ---
 
 # matchingQuestIsland
@@ -37,7 +37,7 @@ Measures the box once, makes a square island one screen tall, stops any BGM and 
 | Topic | File | Where |
 | --- | --- | --- |
 | mobile-testing | `src/app/MobDev/[screen]/screenHost.tsx` | `SCREENS.QuestMatching` (`?group=`) |
-| quests | `src/components/Game/scene/QuestScene.tsx` | `QuestScene` (quest_type `matching`) |
+| mobile-testing | `src/components/Game/scene/islandPreview.tsx` | `IslandPreview` (a saved quest with a `{ group }` target) |
 
 ### `Training`, `Hud`, `Bar` (local)
 

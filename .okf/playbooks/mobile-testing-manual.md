@@ -4,7 +4,7 @@ title: "Mobile testing manual"
 description: "How to open any screen on your own phone through /MobDev, no login needed"
 resource: src/app/MobDev/
 tags: [dev, mobile]
-generated: { by: claude-code, at: 2026-12-09T10:05:00-10:00 }
+generated: { by: claude-code, at: 2026-11-30T15:00:00-10:00 }
 ---
 
 # Mobile testing manual
@@ -42,7 +42,7 @@ Notes:
 
 | Screen | URL |
 | --- | --- |
-| Island (redirects to `/Game/<island>`) | `/MobDev/GameScene` |
+| Island (NPCs, row/island buttons) | `/MobDev/GameScene` |
 | Original quest | `/MobDev/QuestOriginal` |
 | Shooting quest | `/MobDev/QuestShoot` |
 | Dodging quest | `/MobDev/QuestDodge` |
@@ -57,10 +57,10 @@ Add to the end of the URL:
 
 | Setting | Meaning | Example |
 | --- | --- | --- |
-| `island=N` | Which island `GameScene` opens on (default 1); `ver=N` picks a saved version (0 = code map) | `/MobDev/GameScene?island=2&ver=0` |
+| `island=N` | Which island `GameScene` opens on (default 1) | `/MobDev/GameScene?island=2` |
 | `sens=X` | Joystick sensitivity (default is the game's normal value) | `/MobDev/QuestShoot?sens=1.5` |
 
-Combine with `&`: `/MobDev/QuestDodge?sens=1.5`. `GameScene` ignores `sens`.
+Combine with `&`: `/MobDev/GameScene?island=2&sens=1.5`.
 
 ## 4. While testing
 

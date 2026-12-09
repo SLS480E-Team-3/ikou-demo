@@ -4,7 +4,7 @@ title: "tiles"
 description: "The tile path of a tile island (GitHub issue #6): drawing it, and the tap-to-walk / yes-no controls handed to GameScene."
 resource: src/components/Game/islands/tiles.tsx
 tags: [islands, file-def]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-12-09T12:30:00-10:00 }
 ---
 
 # tiles
@@ -59,7 +59,6 @@ The tile controls. Keeps the tile the player stands on (starts on the first uncl
 
 | Topic | File | Where |
 | --- | --- | --- |
-| game | `src/components/Game/scene/IslandScene.tsx` | tile mode: はい opens `/Game/<island>/<questId>` |
 | island-editor | `src/components/IslandEditor/phoneView.tsx` | tile mode: はい marks the tile cleared locally |
 | island-editor | `src/components/IslandEditor/canvas.tsx` | `TilePath`, `TILE_W`, `TILE_H` |
 | island-editor | `src/components/IslandEditor/assetBox.tsx` | `TILE_IMG` |

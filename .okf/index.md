@@ -55,6 +55,7 @@ Types used: Overview, Component, Decision, Playbook, Dataset.
 
 ## Mobile testing files
 * [bubblePreview](architecture/mobile-testing/bubblePreview.md) - Dev preview of dialog bubbles (two entities + a translated NPC at 3x)
+* [islandPreview](architecture/mobile-testing/islandPreview.md) - The no-login island screen of `/MobDev/GameScene` and MobileTester
 * [page (MobDev)](architecture/mobile-testing/page.md) - The /MobDev list page and the /MobDev/<ScreenType> page route files
 * [screenHost](architecture/mobile-testing/screenHost.md) - Client host that lazy-loads one screen and renders it full-screen with the URL settings
 * [screenTypes](architecture/mobile-testing/screenTypes.md) - The list of `/MobDev/<ScreenType>` names, shared by the server pages and the client host

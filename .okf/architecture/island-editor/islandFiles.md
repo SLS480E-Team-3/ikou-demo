@@ -4,7 +4,7 @@ title: "islandFiles"
 description: "Server-only reads and writes of saved island versions in the `island-editor` Supabase Storage bucket (admin client)."
 resource: src/utils/islandFiles.ts
 tags: [island-editor, file-def]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-12-09T12:30:00-10:00 }
 ---
 
 # islandFiles
@@ -32,4 +32,3 @@ Writes `ver = max + 1` with `upsert: false` (never overwrites) and stamps `saved
 | Topic | File | Where |
 | --- | --- | --- |
 | island-editor | `src/app/api/IslandEditor/route.ts` | `GET`, `POST` |
-| game | `src/app/Game/[island]/page.tsx` | `layout: await latestIslandFile(islandId)` |

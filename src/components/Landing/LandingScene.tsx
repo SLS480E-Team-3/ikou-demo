@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import EntityRenderer, { ENT_W, ENT_H } from "@/components/Game/Entity/entityRenderer"
-import { gameHref } from "@/utils/progress" // imports: **readProgress** -> **gameHref**, mechanism: Play opens /Game/<last island>
+import { gameHref } from "@/utils/progress" // imports: **readProgress** -> **gameHref**, mechanism: Play opens /MobDev/GameScene on the last island
 import styles from "./landing.module.css"
 
 const NPC_COLOR = 'plum'
@@ -32,7 +32,7 @@ export default function LandingScene() {
     // Play: the logo and button fade out and the NPC sails right for SAIL_MS,
     // then the island opens. prefetch starts loading the island during the
     // sail (production only; dev skips prefetch). router.push runs as a
-    // transition and /Game has no loading.tsx, so this screen (the ocean)
+    // transition, so this screen (the ocean)
     // stays up until the island's data has loaded, however long it takes.
     // The target is the island last opened in this browser, island 1 on a
     // first visit (the same one the old redirect used)

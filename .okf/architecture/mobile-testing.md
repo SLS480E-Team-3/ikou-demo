@@ -4,7 +4,7 @@ title: "Mobile testing: /MobDev"
 description: "How /MobDev and /MobDev/<ScreenType> show one screen full-screen on a real phone"
 resource: src/app/MobDev/
 tags: [dev, mobile]
-generated: { by: claude-code, at: 2026-12-09T10:05:00-10:00 }
+generated: { by: claude-code, at: 2026-11-30T15:00:00-10:00 }
 ---
 
 # Mobile testing: /MobDev
@@ -22,7 +22,7 @@ Open one demo screen full-screen on a real phone. Spec: [mobile-testing.spec.jso
 Screen types: `GameScene`, `QuestOriginal`, `QuestShoot`, `QuestDodge`, `QuestMatching`, `QuestInBetween`, `QuestBridge`, `QuestDoor`, `DialogBubble`. Any other name is a 404.
 
 Settings (optional query):
-- `island`, `ver`: `GameScene` redirects to `/Game/<island>?ver=<ver>` (default island 1; `ver` 0 = the code's map, missing = newest saved). It is the real island page, not a copy.
+- `island`: island for `GameScene` (default 1, clamped to a real island).
 - `sens`: joystick sensitivity (default `SENSITIVITY_DEF`; not a number = default).
 
 A quest's leave action (Elena's はい) goes back to `/MobDev`. No login needed; works on the Vercel deploy and on `http://<laptop-ip>:3000` over local Wi-Fi.

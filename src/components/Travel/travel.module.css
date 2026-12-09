@@ -1,0 +1,104 @@
+.screen {
+  --waterline: 58%;
+  --wave: color-mix(in srgb, var(--sea) 70%, white);
+  position: relative;
+  height: 100lvh;
+  overflow: hidden;
+  background: var(--sea);
+}
+/* layer 0, the sea: --sea is set per cut by TravelScene (the island's
+   lowest ground section). --wave is the same color 30% lighter, like the
+   landing page's two blues. --waterline matches the landing page */
+
+.cross {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: var(--waterline);
+  animation: cross 3s linear forwards;
+}
+@keyframes cross {
+  from { transform: translateX(calc(-50vw - 112px)); }
+  to { transform: translateX(calc(50vw + 112px)); }
+}
+/* one cut: the rider's center goes from just past the left edge to just
+   past the right edge (half the screen + half the 192px boat + margin) in
+   3s (CUT_MS in TravelScene.tsx), linear so the boat cruises at one speed */
+
+.bob {
+  animation: bob 4s infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(8px); animation-timing-function: steps(6); }
+  50% { transform: translateY(-16px); animation-timing-function: steps(6); }
+}
+/* the landing page's float: 24px up and back every 4s in 4px steps (one art
+   pixel at 4x). The NPC and the boat bob together */
+
+.npc {
+  position: absolute;
+  left: 0;
+  top: -76px;
+  transform: scale(4);
+  transform-origin: 0 0;
+}
+/* the 24 x 40 body drawn 96 x 160. EntityRenderer centers the body on its
+   point (translate -50% -50%), so this box is the body's center: 76px above
+   the waterline puts its feet 4px below it, inside the hull */
+
+.boat {
+  position: absolute;
+  left: -96px;
+  top: -30px;
+  width: 192px;
+  height: 48px;
+  image-rendering: pixelated;
+  user-select: none;
+}
+/* public/img/boat-side.webp (48 x 12) drawn 4x, after the NPC so the hull
+   covers its legs; 30px above the waterline, 18px below it under the wave */
+
+.wave {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: var(--waterline);
+  bottom: -8px;
+  background: var(--wave);
+  animation: swell 4s -2s infinite;
+}
+@keyframes swell {
+  0%, 100% { transform: translateY(4px); animation-timing-function: steps(2); }
+  50% { transform: translateY(-4px); animation-timing-function: steps(2); }
+}
+/* the wave band, as on the landing page, half a cycle behind the bob */
+
+.wave::before {
+  --crest: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 16' shape-rendering='crispEdges'%3E%3Cpath d='M0 8h4v8h-4zM4 4h8v12h-8zM12 0h12v16h-12zM24 4h8v12h-8zM32 8h4v8h-4zM36 12h8v4h-8zM56 12h8v4h-8z'/%3E%3C/svg%3E");
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - 1px);
+  height: 32px;
+  background: var(--wave);
+  -webkit-mask: var(--crest) 0 0 / 128px 32px repeat-x;
+  mask: var(--crest) 0 0 / 128px 32px repeat-x;
+  animation: drift 8s steps(16) infinite;
+}
+@keyframes drift {
+  to { -webkit-mask-position: -128px 0; mask-position: -128px 0; }
+}
+/* the landing page's pixel crests, used as a mask instead of a filled svg,
+   so they take --wave and recolor with each cut */
+
+@media (prefers-reduced-motion: reduce) {
+  .bob,
+  .wave,
+  .wave::before {
+    animation: none;
+  }
+}
+/* reduced motion: no bob or crest drift; the crossing still plays, since it
+   is the travel itself */

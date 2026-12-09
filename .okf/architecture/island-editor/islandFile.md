@@ -4,7 +4,7 @@ title: "islandFile"
 description: "The saved-island JSON format (`<island>_ver<N>.json`) and the conversions between it and what GameScene draws."
 resource: src/components/Game/islands/islandFile.ts
 tags: [island-editor, file-def]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-12-09T12:30:00-10:00 }
 ---
 
 # islandFile
@@ -54,4 +54,3 @@ Adds uploaded sprites to the shared `OBJECTS` catalog so GameScene can resolve t
 | island-editor | `src/components/IslandEditor/*.tsx` | editor state, canvas, phone view, upload |
 | island-editor | `src/utils/islandFiles.ts` | bucket reads / writes |
 | island-editor | `src/app/api/IslandEditor/*` | routes |
-| game | `src/components/Game/scene/IslandScene.tsx` | `layout` prop: `fileBg`, `registerSprites` |

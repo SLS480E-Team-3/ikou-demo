@@ -3,7 +3,7 @@ type: Decision
 title: "Demo scope"
 description: "What was kept from ../ikko and what was cut when the demo was made on 2026-10-22"
 tags: [scope]
-generated: { by: claude-code, at: 2026-12-09T10:05:00-10:00 }
+generated: { by: claude-code, at: 2026-12-09T12:30:00-10:00 }
 ---
 
 # Demo scope
@@ -28,7 +28,7 @@ This repo is a bare-minimum copy of `../ikko`, made 2026-10-22.
 
 ## How the cut works
 - `ISLAND_COUNT = 5` in `gameScene.tsx`; `ISLAND_MAPS` / `ISLAND_SECTIONS` / `ISLAND_BG` have islands 1–5. The DB rows for islands 2–5 and their placeholder quests are the "Islands 2–5" block in `docs/sql/SQL-query.md`.
-- `islandQuestType()` always returns `'dodge'`. `QuestScene` renders `DodgeQuestIsland`, except `quest_type` `matching` / `bridge` (with a `{ group }` target) and `shoot` / `door`.
+- `islandPreview` renders `DodgeQuestIsland`, except `quest_type` `matching` / `bridge` (with a `{ group }` target) and `shoot` / `door`.
 - `/api/Tutorial` (deleted 2026-11-30, [no accounts](no-accounts.md)) accepted `'dodge'`, `'shoot'`, `'door'`, `'matching'`, `'inbetween'`, `'bridge'`.
 - `QuestType` in `tutorial.ts` and the `tut-*` dialog conditions still list the other types (harmless, unused).
 

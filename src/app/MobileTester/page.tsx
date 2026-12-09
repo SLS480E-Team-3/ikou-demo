@@ -31,7 +31,7 @@ import { ISLAND_MAPS } from "@/components/Game/islands"
 import { DodgeQuestIsland } from "@/components/Game/quests/dodge/dodgeQuestIsland" // imports: **none** -> **DodgeQuestIsland**, mechanism: the square dodging-quest island, for its own tab
 import { ENT_H, ENT_W } from "@/components/Game/Entity/entityRenderer" // imports: **EntityRenderer + NPCRenderer + ISLAND_1_NPC** -> **ENT_H, ENT_W only**, mechanism: BubblePreview (their only user) moved to Entity/bubblePreview.tsx for /MobDev/DialogBubble // imports: **ENT_H** -> **ENT_H, ENT_W**, mechanism: the hard-coded 12 px width below follows the shared entity width
 import BubblePreview from "@/components/Game/Entity/bubblePreview" // imports: **BubblePreview defined in this file** -> **imported**, mechanism: moved out so /MobDev can load it alone
-// imports: **IslandPreview** -> **removed**, reason: islandPreview.tsx was deleted, mechanism: the game scene tab frames /Game/1 instead
+import IslandPreview from "@/components/Game/scene/islandPreview" // imports: **none** -> **IslandPreview**, mechanism: moved out of this file so /Dev can use it
 // imports: **none** -> **KANA_ROWS**, mechanism: bounds and labels for the row buttons
 
 const PHONES: { label: string; screen: CSSProperties }[] = [
@@ -58,7 +58,7 @@ const PHONES: { label: string; screen: CSSProperties }[] = [
 ]
 
 const PAGES: { label: string; page: (sensitivity: number) => ReactNode }[] = [ // type: **page: ReactNode** -> **page: (sensitivity) => ReactNode**, reason: the sensitivity input must reach GameScene, mechanism: a prebuilt element is frozen with its props, so each page is built at render time from the current input
-    { label: 'game scene', page: () => <iframe src="/Game/1" title="island 1" style={{ width: '100%', height: '100%', border: 0, display: 'block' }} /> }, // page: **<IslandPreview>** -> **iframe of /Game/1**, reason: auth removed, so the real island page opens for anyone, mechanism: the frame is the phone's size, so /Game lays out as on that phone; sensitivity is not passed in // source: **IslandPreview defined in this file** -> **imported from scene/islandPreview.tsx**, reason: /Dev?Island=N shows it full-screen too, mechanism: a page file can only export its default, so the component moved out // page: **<GameScene island 1>** -> **<IslandPreview>**, mechanism: same scene wrapped with prev/next island buttons // npcs: **TEST_NPCS** -> **ISLAND_1_NPC**, reason: test the real island 1 NPCs without logging in to /Game, mechanism: the same list IslandScene passes for island 1
+    { label: 'game scene', page: (s) => <IslandPreview sensitivity={s} /> }, // source: **IslandPreview defined in this file** -> **imported from scene/islandPreview.tsx**, reason: /Dev?Island=N shows it full-screen too, mechanism: a page file can only export its default, so the component moved out // page: **<GameScene island 1>** -> **<IslandPreview>**, mechanism: same scene wrapped with prev/next island buttons // npcs: **TEST_NPCS** -> **ISLAND_1_NPC**, reason: test the real island 1 NPCs without logging in to /Game, mechanism: the same list IslandScene passes for island 1
     { label: 'quest dodge', page: (s) => <DodgeQuestIsland sensitivity={s} onLeave={() => alert('back to island')} /> }, // tabs: **no quest dodge** -> **quest dodge tab**, mechanism: a square island (screen height x screen height) with Ryuuko at the center, no wall, blocks flying in from all 4 edges
     // the 1000 x 700 Quest Island without logging in; Kaeru's はい alerts
     // instead of routing back
