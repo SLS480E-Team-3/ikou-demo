@@ -21,5 +21,4 @@ Updated: 2026-12-09
 2. Plan each island's real quests in its GitHub issue ("Island 2" #2 … "Island 5" #5); they run placeholder dodge quests until then.
 
 ## Blockers / open questions
-- Run the "Drop the account tables" SQL in Supabase (last block of `docs/sql/SQL-query.md`).
 - No file-def exists for the dodge quest files or the shared `training.ts`.
