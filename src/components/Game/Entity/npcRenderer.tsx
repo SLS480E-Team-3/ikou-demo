@@ -2,7 +2,8 @@
 
 import { QuestsProps } from "@/utils/schema"
 import EntityRenderer, { EntityProps } from "./entityRenderer"
-import DialogBubble, { BUBBLE_BG, BUBBLE_BOARDER, BUBBLE_SHADOW, Dialog } from "./dialogBubble" // import: **+ BUBBLE_BG, BUBBLE_BOARDER, BUBBLE_SHADOW**, mechanism: the role tag wears the dialog bubble's colors
+import DialogBubble, { Dialog } from "./dialogBubble" // import: **+ BUBBLE_BG, BUBBLE_BOARDER, BUBBLE_SHADOW** -> **dropped**, mechanism: the role tag is a HintBubble now, which brings its own style
+import HintBubble from "./hintBubble" // import: **+ HintBubble**, reason: the role tag should look like the TAP ME!! bubble, mechanism: same bobbing talk-style bubble, tail pointing up at the body
 import { lineUrl } from "./voice" // import: **NPCVoice from speech** -> **dialogUrl from voice**, reason: speechSynthesis removed
 
 export type NPCProps = {
@@ -46,7 +47,7 @@ export const talkLines = (npc: NPCProps, spoken: boolean, questOpen = false) => 
 // (index-aligned; a missing one is '' = no English line)
 
 const ROLE_GAP = 3 // world px between the body's bottom and the role tag
-const ROLE_SIZE = 5 // world px, smaller than the name (8) so the tag reads as a caption
+const ROLE_SIZE = 5 // world px, smaller than the name (8) so the tags of NPCs standing side by side don't overlap
 
 export const NPC_TAP_ATTR = 'data-npc'
 // GameScene's stick overlay sits above the whole world, so taps never reach
@@ -102,32 +103,9 @@ export default function NPCRenderer({ npc, index, velocity, inRange, selected = 
                     }}
                 />
             )}
-            {npc.role && (
-                <div
-                    style={{
-                        position: 'absolute',
-                        left: ent.x,
-                        top: (ent.y ?? 0) + ent.h / 2 + ROLE_GAP,
-                        transform: 'translateX(-50%)',
-                        padding: '1px 3px',
-                        fontSize: ROLE_SIZE,
-                        lineHeight: 1.2,
-                        whiteSpace: 'nowrap',
-                        color: 'black',
-                        background: BUBBLE_BG,
-                        border: `1px solid ${BUBBLE_BOARDER}`,
-                        boxShadow: `0 1px 0 ${BUBBLE_SHADOW}`,
-                        pointerEvents: 'none',
-                        userSelect: 'none',
-                        zIndex: 1,
-                    }}
-                >
-                    {npc.role}
-                </div>
-            )}
-            {/* role tag: a small bubble-styled label ROLE_GAP under the
-                body's bottom edge (top = center + h/2), centered by
-                translateX(-50%). Below the body, not above, so it never
+            {npc.role && <div style={{ position: 'absolute', left: 0, top: 0, zIndex: 1 }}><HintBubble x={ent.x ?? 0} y={(ent.y ?? 0) + ent.h / 2 + ROLE_GAP} text={npc.role} below size={ROLE_SIZE} /></div>} {/* role tag: **plain 5 px label** -> **HintBubble below**, reason: players should see the tag as something to tap, like TAP ME!!, mechanism: the bobbing bubble with its tail pointing up at the body's bottom edge */}
+            {/* role tag: a HintBubble whose tail points up at ROLE_GAP under
+                the body's bottom edge (center + h/2). Below the body, not above, so it never
                 collides with the name tag or the dialog bubble, and it stays
                 on whether or not the player is in range */}
             {dialogs && <DialogBubble x={ent.x} y={ent.y} h={ent.h} dialogs={dialogs} tapId={tap && index} audio={audio} choices={choices} panel={selected} wide={!selected} hint={hint} />} {/* wide: **none** -> **!selected**, reason: the greeting was tiny on phones, mechanism: the in-range greeting draws screen-wide with the panel font (DialogBubble wide); the active talk stays the panel */} {/* props: **+ hint**, mechanism: see hint */} {/* panel: **none** -> **selected**, reason: bigger talk text on phones, mechanism: only the active talk moves to the top-half panel; the in-range greeting stays a small bubble over the NPC */} {/* speak: **npc.voice while selected** -> **audio URL**, reason: mp3s replace speechSynthesis and the greeting plays too, mechanism: see audio above */} {/* dialogs: **one wrapped default line** -> **the entry picked above**, mechanism: see dialogs */}
