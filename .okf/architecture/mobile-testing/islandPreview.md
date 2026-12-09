@@ -39,7 +39,9 @@ A settings cog (`hud/SettingsButton.tsx`) sits at the top left on both screens; 
 | mobile-testing | `src/app/MobDev/[screen]/screenHost.tsx` | `SCREENS.GameScene` |
 | mobile-testing | `src/app/MobileTester/page.tsx` | game scene page |
 
-### `loadSaved(island, ver?)` (local)
+### `loadSaved(island, ver?)` (in `islands/loadSaved.ts`)
+Moved out on 2026-12-09 so the [landing page](../scenes/landing.md) can preload the start island; the same file has `preloadSaved`, `takePreloaded` (the initial `saved`) and `clearPreloaded` (run at mount).
+
 
 The asked or newest saved file and the island's quests. **Output:** `Promise<{ island, ver, file | null, quests, error? }>`. A failed request still falls back (no file = code map, no quests), and the first failure is kept in `error` (`versions: HTTP 500`, `1_ver99.json: HTTP 404`, `quests: network error`). **Side effects:** network.
 

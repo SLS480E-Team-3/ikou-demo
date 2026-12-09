@@ -24,6 +24,7 @@ import SettingsButton from "@/components/Game/hud/SettingsButton" // imports: **
 import { useRouter } from "next/navigation" // imports: **+ useRouter**, mechanism: the island's settings "Back to Home" pushes /
 import { setLastIsland } from "@/utils/progress" // imports: **+ setLastIsland**, mechanism: see the effect under island
 import TravelScene from "@/components/Travel/TravelScene" // imports: **+ TravelScene**, mechanism: prev / next play the boat ride while the next island loads
+import { loadSaved, takePreloaded, clearPreloaded, type Saved } from "@/components/Game/islands/loadSaved" // imports: **local loadSaved** -> **islands/loadSaved**, mechanism: the landing page preloads the start island during its sail
 import { questDescription } from "@/components/Game/islands/questDescription" // imports: **+ questDescription**, mechanism: the tile's start bubble says what its quest teaches
 // imports: **none** -> **islandFile, layoutNpcs, useTileWalk**, mechanism: /MobDev plays the island's saved <island>_ver<N>.json like /Game does
 // MobileTester's 'game scene' page, moved here so /MobDev/GameScene?island=N can show it
@@ -33,24 +34,7 @@ type QuestPick = { kana: string, group?: KosoadoGroup, timerMs?: number, shoot?:
 // the quest a はい opens without login: the dodge quest with kana, or the
 // matching quest when group is set
 
-type Saved = { island: number, ver: number, file: IslandFile | null, quests: LayoutQuest[], error?: string } // type: **+ error**, mechanism: the first failed editor API request, shown under the island number
-// what loadSaved found for one island: file null = no saved version (or
-// ?ver=0, or a failed load), so the code's map plays
-
-const loadSaved = async (island: number, ver?: number): Promise<Saved> => {
-    let error: string | undefined
-    const get = (url: string, what: string): Promise<{ versions?: number[], quests?: LayoutQuest[], file?: IslandFile }> => fetch(url)
-        .then(r => { if (r.ok) return r.json(); error ??= `${what}: HTTP ${r.status}`; return {} })
-        .catch(() => { error ??= `${what}: network error`; return {} }) // get: **any failure = {}** -> **{} and the first failure kept in error**, reason: on Vercel the API 500'd and the code map showed as if nothing was saved, mechanism: the label shows error instead
-    const [{ versions = [] }, { quests = [] }] = await Promise.all([get(`/api/IslandEditor?island=${island}`, 'versions'), get(`/api/IslandEditor/quests?island=${island}`, 'quests')])
-    const v = ver ?? versions[versions.length - 1] ?? 0
-    const { file = null } = v ? await get(`/api/IslandEditor?island=${island}&ver=${v}`, `${island}_ver${v}.json`) : {}
-    return { island, ver: file ? v : 0, file, quests, error }
-}
-// the island's saved version through the editor's API (both DEV): the
-// asked ver, else the newest. Quests come along for the NPCs' and tiles'
-// quest ids. A failed request still falls back (no file = the code's map,
-// no quests = NPCs just talk), but its error is kept for the label
+// Saved and loadSaved moved to islands/loadSaved.ts, so the landing page can preload the island
 
 export default function IslandPreview({ sensitivity, start = 1, tint = false, ver }: { sensitivity?: number, start?: number, tint?: boolean, ver?: number }) { // props: **+ ver**, mechanism: ?ver=N opens that saved version of the start island (0 = the code's map); left out = the newest // props: **sensitivity, start** -> **+ tint**, reason: the page color around the scene stayed on the first island after next ▶, mechanism: tint is drawn here, where the current island is known // props: **sensitivity** -> **+ start, sensitivity optional**, mechanism: /MobDev/GameScene?island=N opens on island N; GameScene falls back to SENSITIVITY_DEF // props: **sensitivity** -> **+ start, sensitivity optional**, mechanism: /MobDev/GameScene?island=N opens on island N; GameScene falls back to SENSITIVITY_DEF
     const router = useRouter()
@@ -64,7 +48,8 @@ export default function IslandPreview({ sensitivity, start = 1, tint = false, ve
     const npcs = npcsForRow(ISLAND_NPCS[island] ?? [], row)
     const [inQuest, setInQuest] = useState<QuestPick | false>(false) // inQuest: **kana | false** -> **QuestPick | false**, mechanism: + the matching group // // inQuest: **boolean** -> **kana | false**, mechanism: holds the kana of the NPC whose quest was accepted
     const btn: CSSProperties = { padding: '8px 12px' }
-    const [saved, setSaved] = useState<Saved | null>(null)
+    const [saved, setSaved] = useState<Saved | null>(() => takePreloaded(Math.min(ISLAND_COUNT, Math.max(1, start)), ver)) // initial: **null** -> **the landing's preload**, mechanism: Play loads the island during the sail, so the island opens with no "loading…" step
+    useEffect(clearPreloaded, [])
     const [done, setDone] = useState<Record<string, string[]>>({})
     // cleared tile ids per island + ver, kept here because SavedIsland
     // unmounts while the quest island shows

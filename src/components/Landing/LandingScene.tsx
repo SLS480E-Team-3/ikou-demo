@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import EntityRenderer, { ENT_W, ENT_H } from "@/components/Game/Entity/entityRenderer"
-import { gameHref } from "@/utils/progress" // imports: **readProgress** -> **gameHref**, mechanism: Play opens /MobDev/GameScene on the last island
+import { gameHref, readProgress } from "@/utils/progress" // imports: **readProgress** -> **gameHref**, mechanism: Play opens /MobDev/GameScene on the last island
+import { preloadSaved } from "@/components/Game/islands/loadSaved" // imports: **+ preloadSaved**, mechanism: Play loads the island's json during the sail
 import styles from "./landing.module.css"
 
 const NPC_COLOR = 'plum'
@@ -19,23 +20,31 @@ const STILL = { x: 0, y: 0 }
 export default function LandingScene() {
     const router = useRouter()
     const [leaving, setLeaving] = useState(false)
+    const sailedAway = useRef(false)
+    const ready = useRef(false)
+    const target = useRef('')
     const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
     useEffect(() => () => clearTimeout(timer.current), [])
 
+    const go = () => { if (sailedAway.current && ready.current) router.push(target.current) }
+    // opens the island once both are true: the NPC has left the right edge
+    // and the island's json is in. If the json is slower, the ocean stays
+    // on screen with no NPC until it arrives
+    // (open: **push after 3 s** -> **push after 3 s and the json loaded**)
+
     const play = () => {
         if (leaving) return
-        const target = gameHref() // target: **inline /Game/<last island>** -> **gameHref()**, mechanism: the same helper /Game and the library use
+        target.current = gameHref() // target: **inline /Game/<last island>** -> **gameHref()**, mechanism: the same helper /Game and the library use
         setLeaving(true)
-        router.prefetch(target)
-        timer.current = setTimeout(() => router.push(target), SAIL_MS)
+        router.prefetch(target.current)
+        preloadSaved(readProgress().lastIsland ?? 1).finally(() => { ready.current = true; go() })
+        timer.current = setTimeout(() => { sailedAway.current = true; go() }, SAIL_MS)
     }
-    // Play: the logo and button fade out and the NPC sails right for SAIL_MS,
-    // then the island opens. prefetch starts loading the island during the
-    // sail (production only; dev skips prefetch). router.push runs as a
-    // transition, so this screen (the ocean)
-    // stays up until the island's data has loaded, however long it takes.
-    // The target is the island last opened in this browser, island 1 on a
-    // first visit (the same one the old redirect used)
+    // Play: the logo and button fade out and the NPC sails right for SAIL_MS
+    // while preloadSaved fetches the island's json (versions, quests, the
+    // newest file). The game page picks it up (takePreloaded), so the island
+    // opens with no "loading…" step. The target is the island last opened in
+    // this browser, island 1 on a first visit
 
     return (
         <main className={`${styles.screen} ${leaving ? styles.leaving : ''}`}>
