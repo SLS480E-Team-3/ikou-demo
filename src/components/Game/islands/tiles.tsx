@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react" // imports: **useState** -> **+ useEffect**, mechanism: the clear animation starts from an effect
 import { ENT_H } from "../Entity/entityRenderer"
-import DialogBubble, { type Dialog } from "../Entity/dialogBubble" // import: **+ Dialog**, mechanism: types the start bubble's entry
+import DialogBubble, { type Dialog, BUBBLE_BG, BUBBLE_BOARDER, BUBBLE_BORDER_W, BUBBLE_GAP, BUBBLE_SHADOW, SEAM, TAIL, TAIL_INNER, triangle } from "../Entity/dialogBubble" // import: **+ Dialog**, mechanism: types the start bubble's entry // import: **+ bubble style constants**, mechanism: the TAP ME!! bubble is drawn in the same style as the talk bubbles
 import { BG_H } from "../scene/gameScene"
 import type { FileTile } from "./islandFile"
 
@@ -40,7 +40,8 @@ const ANIM_MS = POP_MS + GROW_MS + OPEN_MS
 const TILE_KEYFRAMES = `
 @keyframes tile-pop { 0% { transform: scale(1) } 40% { transform: scale(1.4) } 100% { transform: scale(1) } }
 @keyframes tile-open { 0% { opacity: 0; transform: scale(1.4) } 100% { opacity: 1; transform: scale(1) } }
-@keyframes path-grow { from { transform: scaleX(0) } to { transform: scaleX(1) } }`
+@keyframes path-grow { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+@keyframes tap-me-bob { 0%, 100% { transform: translate(-50%, -100%) } 50% { transform: translate(-50%, calc(-100% - 4px)) } }`
 // CSS keyframes, so the animation runs on its own while GameScene
 // re-renders every frame (the elements keep their keys, so it plays once)
 
@@ -103,6 +104,29 @@ export function TilePath({ tiles, cleared, anim = null }: { tiles: FileTile[], c
 // its delay and at its end after it
 
 type Walk = { points: { x: number, y: number }[], key: number, to: number }
+
+function TapMe({ x, y }: { x: number, y: number }) {
+    return (
+        <div style={{ position: 'absolute', left: 0, top: 0, zIndex: BG_H + 1, pointerEvents: 'none' }}>
+            <div style={{
+                position: 'absolute', left: x, top: y - ENT_H / 2 - BUBBLE_GAP + TAIL,
+                transform: 'translate(-50%, -100%)', animation: 'tap-me-bob 900ms ease-in-out infinite',
+                background: BUBBLE_BG, border: `${BUBBLE_BORDER_W}px solid ${BUBBLE_BOARDER}`, boxShadow: `0 2px 0 ${BUBBLE_SHADOW}`,
+                padding: '3px 6px', fontSize: 8, fontWeight: 700, lineHeight: 1, color: 'black', whiteSpace: 'nowrap',
+            }}>
+                TAP ME!!
+                <div style={triangle(TAIL + BUBBLE_BORDER_W, BUBBLE_BOARDER, '100%')} />
+                <div style={triangle(TAIL_INNER, BUBBLE_BG, `calc(100% - ${SEAM}px)`)} />
+            </div>
+        </div>
+    )
+}
+// a small talk-style bubble over the player's head saying TAP ME!!, so a new
+// player knows tapping themselves starts the tile's quest. Same colors,
+// border and tail as DialogBubble; it bobs up and down (tap-me-bob, which
+// keeps the -50% / -100% anchor) and ignores pointers, so the tap still
+// lands on the tile under the player. zIndex BG_H + 1 lifts it over the
+// bottom-edge zIndex of objects, like the ask bubble
 
 export const useTileWalk = (tiles: FileTile[], cleared: boolean[], onYes: (tile: FileTile) => void, seenKey: string, describe?: (tile: FileTile) => string | undefined) => { // args: **+ describe**, reason: testers couldn't tell what a quest teaches, mechanism: the tile's quest description, shown in the start bubble // args: **+ seenKey**, mechanism: which island's played animations to read / write
     const [anim, setAnim] = useState<number | null>(null)
@@ -178,8 +202,10 @@ export const useTileWalk = (tiles: FileTile[], cleared: boolean[], onYes: (tile:
         ? { condition: 'quest', jp: '', en: `${desc} ${again ? 'Play again?' : 'Start?'}` }
         : again ? { condition: 'quest', jp: 'もういちど？', en: 'Play again?' } : { condition: 'quest', jp: 'はじめる？', en: 'Start?' }
     // ask: **はじめる？ / もういちど？ only** -> **the quest's description + Start? / Play again? when describe gives one**, reason: testers couldn't tell what a quest teaches, mechanism: one English-only page (jp '') so DialogBubble shows it in the bigger English font and never pages it away; the はい / いいえ choices stay. No description = the old Japanese ask
+    const idle = !tile && !walk && anim === null && spot
     const renderWorld = () => <>
         <TilePath tiles={tiles} cleared={cleared} anim={anim} />
+        {idle && <TapMe x={spot.x} y={spot.y} />}
         {tile && spot && (
             <div style={{ position: 'absolute', left: 0, top: 0, zIndex: BG_H + 1 }}>
                 <DialogBubble x={spot.x} y={spot.y} h={ENT_H}
@@ -189,7 +215,9 @@ export const useTileWalk = (tiles: FileTile[], cleared: boolean[], onYes: (tile:
             </div>
         )}
     </>
-    // the path, plus the yes / no bubble over the player once they arrive.
+    // the path, the TAP ME!! bubble while the player stands idle on a tile
+    // (no ask, walk or clear animation), plus the yes / no bubble over the
+    // player once they arrive.
     // The wrapper's zIndex BG_H + 1 lifts it over every bottom-edge zIndex,
     // like the sign bubbles. The choices are hit-tested by GameScene and come
     // back through onTap's choice

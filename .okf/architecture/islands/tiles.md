@@ -4,7 +4,7 @@ title: "tiles"
 description: "The tile path of a tile island (GitHub issue #6): drawing it, and the tap-to-walk / yes-no controls handed to GameScene."
 resource: src/components/Game/islands/tiles.tsx
 tags: [islands, file-def]
-generated: { by: claude-code, at: 2026-12-09T12:30:00-10:00 }
+generated: { by: claude-code, at: 2026-12-09T15:00:00-10:00 }
 ---
 
 # tiles
@@ -35,6 +35,9 @@ Draws the path in world px at zIndex 0: a rotated bar from each tile's center to
 
 **Output:** JSX. **Side effects:** none.
 
+### `TapMe({ x, y })` (not exported)
+A small bobbing bubble saying TAP ME!! over the player's head (same style as `DialogBubble`, pointer events off), so players know tapping themselves starts the quest.
+
 ### `useTileWalk(tiles, cleared, onYes, seenKey)`
 
 The tile controls. Keeps the tile the player stands on (starts on the first uncleared), the walk in progress, the tile being asked about, and the clear animation. When `cleared` holds a tile not in the played list (`localStorage['ikko-tiles-seen:' + seenKey]`), the newest such tile animates, the player is moved onto it (`moveRequest`), and the next tile can't be tapped until the animation ends. The list is rewritten to the cleared tiles each time.
@@ -51,7 +54,7 @@ The tile controls. Keeps the tile the player stands on (starts on the first uncl
 **Output:** `{ spawn, sceneProps }`. `spawn` = `{ x, y }` to put on `bgProps` (GameScene's spawn). `sceneProps` = `{ onTap, walkPath, onArrive, renderWorld, moveRequest }` for `<GameScene>`:
 - `onTap`: while asking, only はい / いいえ count (はい → `onYes`); otherwise a tap on a reachable tile walks there through every tile in between, a tap on the current tile asks again, locked tiles are ignored.
 - `onArrive`: the walk ended, so the player is on the target tile and its yes / no shows.
-- `renderWorld`: `TilePath` plus the yes / no `DialogBubble` over the player (はじめる？ / もういちど？ on a cleared tile).
+- `renderWorld`: `TilePath`, `TapMe` while the player stands idle (no ask, walk or clear animation), plus the yes / no `DialogBubble` over the player (はじめる？ / もういちど？ on a cleared tile).
 
 **Side effects:** React state; reads / writes the played-animation list in localStorage.
 
