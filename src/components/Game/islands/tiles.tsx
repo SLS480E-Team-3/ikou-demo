@@ -194,7 +194,7 @@ export const useTileWalk = (tiles: FileTile[], cleared: boolean[], onYes: (tile:
     // like the sign bubbles. The choices are hit-tested by GameScene and come
     // back through onTap's choice
 
-    return { spawn: spot, sceneProps: { onTap, walkPath: walk ?? undefined, onArrive, renderWorld, moveRequest: move } } // sceneProps: **+ moveRequest**, mechanism: puts the player on the tile whose clear animation plays
+    return { spawn: spot, sceneProps: { onTap, walkPath: walk ?? undefined, onArrive, renderWorld, moveRequest: move, askZoom: asking !== null } } // sceneProps: **+ askZoom**, reason: the quest ask bubble was too small, mechanism: GameScene zooms in to TALK_ZOOM on the player while the ask shows, like an NPC talk // sceneProps: **+ moveRequest**, mechanism: puts the player on the tile whose clear animation plays
 }
 // the tile-path controls for GameScene (issue #6): spawn is where the
 // player starts (read by GameScene once at mount, through bgProps x / y),
