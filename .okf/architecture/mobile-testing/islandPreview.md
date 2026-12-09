@@ -4,7 +4,7 @@ title: "islandPreview"
 description: "The no-login island screen of `/MobDev/GameScene` and MobileTester: plays an island's saved `<island>_ver<N>.json` (or the code's map), with prev / next and the quest island in place of the quest page."
 resource: src/components/Game/scene/islandPreview.tsx
 tags: [mobile-testing, file-def]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-12-09T13:00:00-10:00 }
 ---
 
 # islandPreview
@@ -28,7 +28,7 @@ generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
 
 **Output:** JSX. With a saved version: `SavedIsland` plus the island buttons, labelled with the file name. A load error adds a red `load failed (...)` line under the label. Without one: the code's map, NPCs by kana row (row buttons), labelled `code (islands.ts)`. はい swaps in `DodgeQuestIsland`, or `MatchingQuestIsland` for a `{ group }` target (`BridgeQuestIsland` when `quest_type` is `bridge`), or `ShootQuestIsland` for `quest_type` `shoot`, or `LeftRightQuestIsland` for `door`.
 
-**Side effects:** fetches `/api/IslandEditor` (versions, file) and `/api/IslandEditor/quests` for the island on screen, again on prev / next.
+**Side effects:** fetches `/api/IslandEditor` (versions, file) and `/api/IslandEditor/quests` for the island on screen. prev / next play the [boat ride](../scenes/travel.md) first: `TravelScene` runs `loadSaved` for the next island during the ride and hands the result over on arrival, so the island isn't fetched again.
 
 **Used in**
 

@@ -33,32 +33,38 @@ export const loadIsland = async (islandId: number): Promise<IslandFile | null> =
 // the next island's newest saved json (/api/island/<id>), null when it was
 // never saved in /IslandEditor (the game then plays the islands.ts map)
 
-type Loaded = { file: IslandFile | null } | { error: Error }
+type Loaded<T> = { value: T } | { error: Error }
 
-export default function TravelScene({ from, to, onArrive }: {
+export default function TravelScene<T = IslandFile | null>({ from, to, load, onArrive, tint = true, fill = false }: {
     from: number
     to: number
-    onArrive: (file: IslandFile | null, error?: Error) => void
-}) {
+    load?: (island: number) => Promise<T>
+    onArrive: (value: T | undefined, error?: Error) => void
+    tint?: boolean
+    fill?: boolean
+}) { // props: **onArrive(file)** -> **+ load, generic T, tint, fill**, reason: islandPreview loads versions + quests + json together (loadSaved), mechanism: the caller's loader runs during the ride and onArrive gets its result; load left out = loadIsland (/api/island/<id>). tint false = don't paint html/body (MobileTester's phone frame); fill = height 100% of the parent instead of 100lvh
     const [cut, setCut] = useState<1 | 2 | 'wait'>(1)
-    const loaded = useRef<Loaded | null>(null)
+    const loaded = useRef<Loaded<T> | null>(null)
     const arrived = useRef(false)
     const done = useRef(onArrive)
     done.current = onArrive
+    const loader = useRef(load)
+    loader.current = load
 
     const finish = () => {
         const l = loaded.current
         if (!l || arrived.current) return
         arrived.current = true
-        if ('error' in l) done.current(null, l.error)
-        else done.current(l.file)
+        if ('error' in l) done.current(undefined, l.error)
+        else done.current(l.value)
     }
 
     const cutRef = useRef(cut)
     cutRef.current = cut
     useEffect(() => {
         let live = true
-        loadIsland(to).then(file => ({ file }), (error: Error) => ({ error })).then(l => {
+        const run = loader.current ?? (loadIsland as unknown as (island: number) => Promise<T>)
+        run(to).then((value): Loaded<T> => ({ value }), (error: Error): Loaded<T> => ({ error })).then(l => { // load: **loadIsland(to)** -> **the load prop, else loadIsland**, mechanism: see the props
             if (!live) return
             loaded.current = l
             if (cutRef.current === 'wait') finish()
@@ -80,8 +86,8 @@ export default function TravelScene({ from, to, onArrive }: {
 
     const sea = seaColor(cut === 1 ? from : to)
     return (
-        <main className={styles.screen} style={{ '--sea': sea } as CSSProperties} data-cut={cut}>
-            <style>{`html, body { background-color: ${sea}; }`}</style>
+        <main className={styles.screen} style={{ '--sea': sea, ...(fill && { height: '100%' }) } as CSSProperties} data-cut={cut}>
+            {tint && <style>{`html, body { background-color: ${sea}; }`}</style>}
             {/* the page behind the scene takes the sea color, so the Home
                 Screen app's status-bar strip matches the cut */}
             {cut !== 'wait' && (

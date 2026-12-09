@@ -1,7 +1,7 @@
 // DEV
 'use client'
 
-import { CSSProperties, useEffect, useState } from "react" // imports: **useEffect commented out** -> **useEffect**, mechanism: loads the island's saved version (the BGM effect stays commented out) // imports: **useEffect** -> **commented out**, mechanism: its only use, the island BGM, is commented out
+import { CSSProperties, useEffect, useRef, useState } from "react" // imports: **+ useRef**, mechanism: savedRef, see the load effect // imports: **useEffect commented out** -> **useEffect**, mechanism: loads the island's saved version (the BGM effect stays commented out) // imports: **useEffect** -> **commented out**, mechanism: its only use, the island BGM, is commented out
 // import { ISLAND_BGM, playBgm } from "@/components/Game/Entity/voice" // music: **on** -> **commented out**, reason: BGM and quest clear / fail music turned off for now, mechanism: uncomment to bring it back
 import GameScene, { ISLAND_COUNT, islandBg } from "@/components/Game/scene/gameScene"
 import { ISLAND_MAPS } from "@/components/Game/islands"
@@ -21,6 +21,7 @@ import { useTileWalk } from "@/components/Game/islands/tiles"
 import NotificationButton from "@/components/Game/hud/NotificationButton" // imports: **none** -> **NotificationButton, LibraryButton**, mechanism: the preview shows IslandScene's top-left buttons too
 import LibraryButton from "@/components/Game/hud/LibraryButton"
 import { setLastIsland } from "@/utils/progress" // imports: **+ setLastIsland**, mechanism: see the effect under island
+import TravelScene from "@/components/Travel/TravelScene" // imports: **+ TravelScene**, mechanism: prev / next play the boat ride while the next island loads
 import { questDescription } from "@/components/Game/islands/questDescription" // imports: **+ questDescription**, mechanism: the tile's start bubble says what its quest teaches
 // imports: **none** -> **islandFile, layoutNpcs, useTileWalk**, mechanism: /MobDev plays the island's saved <island>_ver<N>.json like /Game does
 // MobileTester's 'game scene' page, moved here so /MobDev/GameScene?island=N can show it
@@ -64,11 +65,17 @@ export default function IslandPreview({ sensitivity, start = 1, tint = false, ve
     const [done, setDone] = useState<Record<string, string[]>>({})
     // cleared tile ids per island + ver, kept here because SavedIsland
     // unmounts while the quest island shows
+    const savedRef = useRef(saved)
+    savedRef.current = saved
     useEffect(() => {
+        if (savedRef.current?.island === island) return
         let off = false
         loadSaved(island, island === start ? ver : undefined).then(s => { if (!off) setSaved(s) })
         return () => { off = true }
-    }, [island, start, ver])
+    }, [island, start, ver]) // load: **always on island change** -> **skipped when saved already holds this island**, mechanism: the boat ride (TravelScene) loads the next island and hands it over with the island change, so it isn't fetched twice
+    const [travel, setTravel] = useState<{ from: number, to: number } | null>(null)
+    const goTo = (to: number) => { if (to !== island && to >= 1 && to <= ISLAND_COUNT) setTravel({ from: island, to }) }
+    // prev / next: **setIsland at once** -> **start the boat ride to that island**, mechanism: TravelScene shows below until it arrives
     const loaded = saved?.island === island ? saved : null
     // the saved version of the island on screen, loaded again on prev /
     // next (?ver only applies to the start island). loaded stays null until
@@ -85,6 +92,19 @@ export default function IslandPreview({ sensitivity, start = 1, tint = false, ve
     // current island's ground color, or the quest's cream while in a quest,
     // so Safari's strips above and below follow prev / next. Off in
     // MobileTester, where the page around the phone frame should stay as is
+    if (travel) return (
+        <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+            <TravelScene<Saved> key={`${travel.from}-${travel.to}`} from={travel.from} to={travel.to} tint={tint} fill
+                load={to => loadSaved(to, to === start ? ver : undefined)}
+                onArrive={s => { if (s) setSaved(s); setIsland(travel.to); setTravel(null) }} />
+        </div>
+    )
+    // the boat ride between islands: cut 1 in the leaving island's sea, cut
+    // 2 in the next one's, while loadSaved fetches the next island's
+    // versions, quests and newest json. On arrival the result goes straight
+    // into saved, so the island opens without a "loading…" step. loadSaved
+    // never throws (a failed request = the code's map + the red label), so s
+    // is always set; the fallback just switches and lets the effect load
     if (inQuest) return (
         <div style={{ position: 'relative', width: '100%', height: '100%', background: BUBBLE_BG }}>
             {pageTint}
@@ -96,9 +116,9 @@ export default function IslandPreview({ sensitivity, start = 1, tint = false, ve
     // same island: the no-login stand-in for QuestScene's router.push
     const islandButtons = (
         <div style={{ position: 'absolute', bottom: 'calc(var(--safe-bottom) + 80px)', left: 16, right: 16, zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', pointerEvents: 'none' }}>
-            <button style={{ ...btn, pointerEvents: 'auto' }} disabled={island <= 1} onClick={() => setIsland(i => Math.max(1, i - 1))}>◀ prev</button>
+            <button style={{ ...btn, pointerEvents: 'auto' }} disabled={island <= 1} onClick={() => goTo(island - 1)}>◀ prev</button>
             <span style={{ textAlign: 'center' }}>island {island}<br /><small>{!loaded ? 'loading…' : loaded.file ? `${island}_ver${loaded.ver}.json` : 'code (islands.ts)'}</small>{loaded?.error && <><br /><small style={{ color: '#c8302a' }}>load failed ({loaded.error})</small></>}</span> {/* label: **file or code** -> **+ load failed (...) in red**, mechanism: shown when loadSaved kept an error, under whichever version is playing */}
-            <button style={{ ...btn, pointerEvents: 'auto' }} disabled={island >= ISLAND_COUNT} onClick={() => setIsland(i => Math.min(ISLAND_COUNT, i + 1))}>next ▶</button>
+            <button style={{ ...btn, pointerEvents: 'auto' }} disabled={island >= ISLAND_COUNT} onClick={() => goTo(island + 1)}>next ▶</button>
         </div>
     )
     // the island switcher, shared by the saved and code views, with which

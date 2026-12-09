@@ -4,8 +4,10 @@
   position: relative;
   height: 100lvh;
   overflow: hidden;
+  container-type: inline-size;
   background: var(--sea);
 }
+/* container-type: **none** -> **inline-size**, reason: inside MobileTester's phone frame 50vw is the window, not the scene, mechanism: .cross measures 50cqw, half of this box's width */
 /* layer 0, the sea: --sea is set per cut by TravelScene (the island's
    lowest ground section). --wave is the same color 30% lighter, like the
    landing page's two blues. --waterline matches the landing page */
@@ -18,8 +20,9 @@
   animation: cross 3s linear forwards;
 }
 @keyframes cross {
-  from { transform: translateX(calc(-50vw - 112px)); }
-  to { transform: translateX(calc(50vw + 112px)); }
+  from { transform: translateX(calc(-50cqw - 112px)); }
+  to { transform: translateX(calc(50cqw + 112px)); }
+  /* 50vw -> 50cqw, mechanism: see .screen's container-type */
 }
 /* one cut: the rider's center goes from just past the left edge to just
    past the right edge (half the screen + half the 192px boat + margin) in
@@ -38,25 +41,28 @@
 .npc {
   position: absolute;
   left: 0;
-  top: -76px;
+  top: -100px;
   transform: scale(4);
   transform-origin: 0 0;
 }
 /* the 24 x 40 body drawn 96 x 160. EntityRenderer centers the body on its
-   point (translate -50% -50%), so this box is the body's center: 76px above
-   the waterline puts its feet 4px below it, inside the hull */
+   point (translate -50% -50%), so this box is the body's center: 100px above
+   the waterline puts its feet 20px above it, halfway down the hull
+   top: **-76px** -> **-100px**, mechanism: follows the boat up 14px + 10px deeper in the hull */
 
 .boat {
   position: absolute;
   left: -96px;
-  top: -30px;
+  top: -44px;
   width: 192px;
   height: 48px;
   image-rendering: pixelated;
   user-select: none;
 }
 /* public/img/boat-side.webp (48 x 12) drawn 4x, after the NPC so the hull
-   covers its legs; 30px above the waterline, 18px below it under the wave */
+   covers its legs; its keel 4px below the waterline, so the passing crests
+   wash over the hull without hiding it
+   top: **-30px** -> **-44px**, reason: the wave band and its 32px crests hid all but the rim, mechanism: the hull now sits above the band */
 
 .wave {
   position: absolute;
