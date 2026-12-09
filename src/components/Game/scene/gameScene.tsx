@@ -11,7 +11,7 @@ import { BUBBLE_BOARDER, BUBBLE_BORDER_W, CHOICE_TAP_ATTR, DialogPanelHost, Scen
 import ObjectRenderer from "../Object/ObjectRenderer"
 import { HitBox, ObjectDef, PlacedObject, applyScale } from "../Object/gameObject"
 import { OBJECTS } from "../Object/objects"
-import MuteButton from "../hud/MuteButton"
+// import MuteButton from "../hud/MuteButton" // imports: **MuteButton** -> **removed**, mechanism: the sound toggle moved into the settings modal (hud/SettingsButton.tsx)
 import { isPaused } from "./pause" // imports: **+ isPaused**, mechanism: the tick and Space stop while the settings modal is open
 // imports: **usePlayerName** -> **removed**, reason: auth removed, mechanism: no accounts, so no username; the tag stays player.name ('Player')
 // mute toggle drawn over the scene (see the end of the render)
@@ -1522,11 +1522,7 @@ export default function GameScene({ bgProps = TEMP_BG, player = TEST_PLAYER, sen
                 none stops a long press from selecting text. Ring and knob are
                 centered on their points and have pointerEvents none so they
                 never steal the drag */}
-            <MuteButton />
-            {/* sound on/off in the top-right corner, above the stick overlay.
-                It is a sibling of the overlay, so a press never starts the
-                stick, and it stops its own pointer events before they reach
-                the pinch handlers on this div */}
+            {/* mute: **<MuteButton /> in the top-right corner** -> **removed**, reason: the sound toggle moved into the settings modal, mechanism: SettingsButton renders MuteButton as a row; the mute flag in Entity/voice.ts is unchanged */}
         </div>
     )
     // zoom is applied once, here: everything inside this div is in world px

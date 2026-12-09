@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { setPaused } from "../scene/pause" // imports: **+ setPaused**, mechanism: the open modal pauses the game
+import MuteButton from "./MuteButton" // imports: **+ MuteButton**, mechanism: the sound toggle lives in the modal now
 
 const COG = '/img/setting-cog.png' // 8 x 8 pixel-art cog
 
@@ -91,7 +92,8 @@ export default function SettingsButton({ action }: { action: SettingsAction }) {
                             settings
                             <button type="button" aria-label="Close" onClick={() => setOpen(false)} style={{ width: 32, height: 32, border: '2px solid #000', background: '#fff', color: '#000', fontSize: 16, cursor: 'pointer' }}>✕</button>
                         </div>
-                        <div style={{ padding: 12 }}>
+                        <div style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}> {/* body: **action only** -> **sound toggle + action**, mechanism: MuteButton moved here from GameScene's top right; column with an 8 px gap */}
+                            <MuteButton />
                             <button
                                 type="button"
                                 onClick={() => { setOpen(false); action.onClick() }}
@@ -107,8 +109,8 @@ export default function SettingsButton({ action }: { action: SettingsAction }) {
     )
     // the 44 px square of NotificationButton / LibraryButton with the pixel
     // cog (drawn 3x, pixelated). Tap or Esc opens a modal in the same look as
-    // the notifications one: a header with ✕ at its top right, and one action
-    // button the caller picks (island: "Back to Home", quest: "Back to
+    // the notifications one: a header with ✕ at its top right, the sound
+    // toggle (MuteButton), and one action button the caller picks (island: "Back to Home", quest: "Back to
     // Island"). ✕, a tap on the dim backdrop, or Esc again closes it. The
     // game is paused while it is open (scene/pause.ts)
 }

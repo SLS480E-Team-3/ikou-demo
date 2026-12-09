@@ -14,37 +14,28 @@ export default function MuteButton() {
         <button
             type="button"
             aria-label={muted ? 'Unmute sound' : 'Mute sound'}
-            aria-pressed={muted}
+            aria-pressed={!muted}
             onClick={() => setMuted(!muted)}
-            onPointerDown={e => e.stopPropagation()}
-            onPointerUp={e => e.stopPropagation()}
             style={{
-                position: 'absolute',
-                top: 'calc(env(safe-area-inset-top, 0px) + 60px)', // top: **12px** -> **60px**, mechanism: the quest timer bar is at 40-48px from the top and 90% wide, so at 12px the button covered its right end; 60px puts it below the bar
-                right: 12,
-                zIndex: 3,
-                width: 44,
-                height: 44,
-                padding: 0,
-                borderRadius: '50%',
-                border: '2px solid rgba(0, 0, 0, 0.6)',
-                background: 'rgba(255, 255, 255, 0.8)',
-                fontSize: 22,
-                lineHeight: 1,
+                width: '100%',
+                minHeight: 44,
+                padding: '0 12px',
+                border: '2px solid #000',
+                background: '#fff',
+                color: '#000',
+                fontFamily: 'inherit',
+                fontSize: 16,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
                 touchAction: 'manipulation',
-                userSelect: 'none',
-                WebkitUserSelect: 'none',
                 cursor: 'pointer',
             }}
         >
-            {muted ? '🔇' : '🔊'}
+            <span>sound</span>
+            <span>{muted ? 'off 🔇' : 'on 🔊'}</span>
         </button>
     )
-    // a 44px round button (the minimum comfortable touch target) in the
-    // scene's top-right corner, below the notch. zIndex 3 puts it above the
-    // stick overlay (1) and the islands' link rows (2). stopPropagation on
-    // pointer down / up keeps the tap from reaching GameScene's pinch
-    // handlers, so pressing it never counts as a second finger (pinch / shoot)
+    // style: **44 px round floating button at the scene's top right** -> **full-width row in the settings modal**, reason: the mute toggle moved into settings, mechanism: same look as the modal's action button ("sound" on the left, on 🔊 / off 🔇 on the right); no absolute position or stopPropagation, since the modal's backdrop already keeps taps away from GameScene // aria-pressed: **muted** -> **!muted**, mechanism: the row reads "sound", so pressed = sound on
 }
-// usage: <MuteButton /> inside a position: relative box; GameScene renders
-// one, so it shows on every island and quest island
+// usage: <MuteButton /> in SettingsButton's modal, above the action button
