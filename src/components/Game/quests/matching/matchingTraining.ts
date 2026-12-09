@@ -10,6 +10,7 @@ import { type PlayerBox } from "../../scene/gameScene"
 import { ELENA, RYUUKO, type TrainingHud } from "../training"
 import { center } from "../dodge/dodgeTraining"
 import { KOSOADO, type KosoadoGroup } from "../../data/kosoado"
+import { setQuestCleared } from "../questCleared" // imports: **+ setQuestCleared**, mechanism: see setPhase
 // the matching quest (issue #8), built like leftRightTraining.ts in ikko,
 // on the dodge quest's square dojo: Ryuuko at the center says a word in her
 // bubble, three colored areas appear under her with English meanings, and
@@ -121,6 +122,7 @@ export function useMatchingTraining({ w, h, onLeave, group = 'pronoun', timerMs 
 
     const setPhase = useCallback((p: MtPhase) => {
         phaseRef.current = p
+        if (p === 'success') setQuestCleared(true) // success: **phase only** -> **+ marks the quest cleared**, reason: settings' Back to Island asks before leaving an unfinished quest, mechanism: the flag in quests/questCleared.ts
         setPhaseState(p)
         clearTimer()
     }, [])

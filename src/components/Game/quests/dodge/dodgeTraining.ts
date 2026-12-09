@@ -6,6 +6,7 @@ import { dialogUrl, playLine, playSfx, preloadClips } from "@/components/Game/En
 import { ENT_H } from "@/components/Game/Entity/entityRenderer"
 import { overlaps, type PlayerBox } from "../../scene/gameScene"
 import { AGAIN, ELENA, RYUUKO, ROMAJI, levelsFor, type TrainingHud, type TrainingPhase } from "../training"
+import { setQuestCleared } from "../questCleared" // imports: **+ setQuestCleared**, mechanism: see setPhase
 // a copy of training.ts's useTraining for the dodging quest: Ryuuko stands
 // in the middle and doesn't throw, there's no wall, and blocks fly in from
 // all 4 edges. training.ts itself is untouched; its exported pieces are reused
@@ -58,6 +59,7 @@ export function useDodgeTraining({ w, h, onLeave, kana = 'あ' }: { w: number, h
 
     const setPhase = useCallback((p: TrainingPhase) => {
         phaseRef.current = p
+        if (p === 'success') setQuestCleared(true) // success: **phase only** -> **+ marks the quest cleared**, reason: settings' Back to Island asks before leaving an unfinished quest, mechanism: the flag in quests/questCleared.ts
         setPhaseState(p)
         if (p !== 'play1' && p !== 'play2') blocks.current = []
     }, [])

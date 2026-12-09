@@ -8,6 +8,7 @@ import ryuuko from "../../npcs/dialogs/ryuuko.json"
 import { buildRun, LR_QUESTIONS, VERBS, type Question, type Side } from "../../data/verbs"
 import { DOJO_BOTTOM, DOJO_SIDE, DOJO_TOP, overlaps, type PlayerBox } from "../../scene/gameScene"
 import { ELENA, RYUUKO, type TrainingHud } from "../training"
+import { setQuestCleared } from "../questCleared" // imports: **+ setQuestCleared**, mechanism: see setPhase
 // the Left or Right quest (docs/specs/left-or-right.spec.json), built like
 // dodgeTraining.ts's useDodgeTraining, in a long hallway (hallSections): a
 // sign over the door row shows a verb, the player walks into the red (left) or blue (right) door
@@ -150,6 +151,7 @@ export function useLeftRightTraining({ w, h, onLeave }: { w: number, h: number, 
 
     const setPhase = useCallback((p: LrPhase) => {
         phaseRef.current = p
+        if (p === 'success') setQuestCleared(true) // success: **phase only** -> **+ marks the quest cleared**, reason: settings' Back to Island asks before leaving an unfinished quest, mechanism: the flag in quests/questCleared.ts
         setPhaseState(p)
         clearNext()
     }, [])

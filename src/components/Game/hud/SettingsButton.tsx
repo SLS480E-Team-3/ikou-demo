@@ -9,10 +9,21 @@ const COG = '/img/setting-cog.png' // 8 x 8 pixel-art cog
 const stop = (e: React.PointerEvent) => e.stopPropagation()
 // keeps taps from reaching GameScene's pinch / stick handlers (as NotificationButton)
 
-export type SettingsAction = { label: string, onClick: () => void }
+const rowBtn: React.CSSProperties = { width: '100%', minHeight: 44, border: '2px solid #000', background: '#fff', color: '#000', fontFamily: 'inherit', fontSize: 16, cursor: 'pointer', touchAction: 'manipulation' }
+// the modal's full-width button (action, Go back, Keep playing), pixel font
+
+export type SettingsAction = { label: string, onClick: () => void, confirm?: () => string | undefined } // type: **+ confirm?**, reason: leaving an unfinished quest should ask first, mechanism: read when the action is pressed; a string = show it with Go back / Keep playing, undefined = run onClick at once
 
 export default function SettingsButton({ action }: { action: SettingsAction }) {
     const [open, setOpen] = useState(false)
+    const [ask, setAsk] = useState<string | null>(null)
+    // the confirm message on screen in place of the modal's buttons; null =
+    // the normal view. Cleared whenever the modal closes (see the effect)
+    useEffect(() => { if (!open) setAsk(null) }, [open])
+    const run = () => { setOpen(false); action.onClick() }
+    const press = () => { const msg = action.confirm?.(); if (msg) setAsk(msg); else run() }
+    // press: the action button; with a confirm message it switches the modal
+    // to the question instead of leaving
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -93,14 +104,24 @@ export default function SettingsButton({ action }: { action: SettingsAction }) {
                             <button type="button" aria-label="Close" onClick={() => setOpen(false)} style={{ width: 32, height: 32, border: '2px solid #000', background: '#fff', color: '#000', fontSize: 16, cursor: 'pointer' }}>✕</button>
                         </div>
                         <div style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}> {/* body: **action only** -> **sound toggle + action**, mechanism: MuteButton moved here from GameScene's top right; column with an 8 px gap */}
+                            {ask === null ? <>
                             <MuteButton />
                             <button
                                 type="button"
-                                onClick={() => { setOpen(false); action.onClick() }}
-                                style={{ width: '100%', minHeight: 44, border: '2px solid #000', background: '#fff', color: '#000', fontFamily: 'inherit', fontSize: 16, cursor: 'pointer', touchAction: 'manipulation' }}
+                                onClick={press} // onClick: **close + action.onClick** -> **press**, mechanism: asks first when action.confirm returns a message
+                                style={rowBtn}
                             > {/* font: **browser button font (Arial)** -> **inherit**, reason: the label wasn't in the pixel font, mechanism: buttons don't inherit font-family by default; inherit picks up body's "EnglishPixel" (globals.css) like the "settings" header */}
                                 {action.label}
                             </button>
+                            </> : <>
+                            <p role="alert" style={{ margin: '4px 0', lineHeight: 1.3 }}>{ask}</p>
+                            <button type="button" onClick={run} style={rowBtn}>Go back</button>
+                            <button type="button" onClick={() => setAsk(null)} autoFocus style={{ ...rowBtn, background: '#000', color: '#fff' }}>Keep playing</button>
+                            </>}
+                            {/* confirm view: the message, "Go back" (runs the action) and
+                                "Keep playing" (back to the normal view; filled black and
+                                focused, the safe choice). ✕, the backdrop or Esc close the
+                                whole modal as before */}
                         </div>
                     </div>
                 </div>

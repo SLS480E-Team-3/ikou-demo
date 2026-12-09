@@ -20,7 +20,8 @@ import { layoutNpcs, type LayoutQuest } from "@/components/Game/islands/layoutNp
 import { useTileWalk } from "@/components/Game/islands/tiles"
 import NotificationButton from "@/components/Game/hud/NotificationButton" // imports: **none** -> **NotificationButton, LibraryButton**, mechanism: the preview shows IslandScene's top-left buttons too
 import LibraryButton from "@/components/Game/hud/LibraryButton"
-import SettingsButton from "@/components/Game/hud/SettingsButton" // imports: **+ SettingsButton**, mechanism: the cog at the top left of the island and the quest
+import SettingsButton, { type SettingsAction } from "@/components/Game/hud/SettingsButton" // imports: **+ SettingsButton**, mechanism: the cog at the top left of the island and the quest // imports: **+ SettingsAction**, mechanism: types backToIsland
+import { isQuestCleared, setQuestCleared } from "@/components/Game/quests/questCleared" // imports: **+ questCleared**, mechanism: Back to Island asks only while the quest is unfinished
 import { useRouter } from "next/navigation" // imports: **+ useRouter**, mechanism: the island's settings "Back to Home" pushes /
 import { setLastIsland } from "@/utils/progress" // imports: **+ setLastIsland**, mechanism: see the effect under island
 import TravelScene from "@/components/Travel/TravelScene" // imports: **+ TravelScene**, mechanism: prev / next play the boat ride while the next island loads
@@ -66,6 +67,17 @@ export default function IslandPreview({ sensitivity, start = 1, tint = false, ve
     // and drops it, so the island comes back as it was before the quest
     // (same tile, path still closed). A ref, not state: it only matters at
     // the moment the quest closes, and nothing renders from it
+    useEffect(() => { setQuestCleared(false) }, [inQuest])
+    // every quest opens (and the island comes back) with the cleared flag
+    // off; the quest's setPhase('success') turns it on
+    const backToIsland: SettingsAction = {
+        label: 'Back to Island',
+        onClick: () => endQuest(isQuestCleared()),
+        confirm: () => isQuestCleared() ? undefined : 'By going back, you will lose all progress in this quest.',
+    }
+    // settings over a quest: a completed quest leaves at once and counts
+    // (endQuest(true) clears its tile, like its own end talk); an unfinished
+    // one asks first, and Go back drops it (endQuest(false))
     const savedRef = useRef(saved)
     savedRef.current = saved
     useEffect(() => {
@@ -111,7 +123,7 @@ export default function IslandPreview({ sensitivity, start = 1, tint = false, ve
             {pageTint}
             {inQuest.group && inQuest.bridge ? <BridgeQuestIsland key={`quest-${island}`} group={inQuest.group} timerMs={inQuest.timerMs} sensitivity={sensitivity} onLeave={() => endQuest(true)} /> : inQuest.group ? <MatchingQuestIsland key={`quest-${island}`} group={inQuest.group} timerMs={inQuest.timerMs} sensitivity={sensitivity} onLeave={() => endQuest(true)} /> : inQuest.door ? <LeftRightQuestIsland key={`quest-${island}`} sensitivity={sensitivity} onLeave={() => endQuest(true)} /> : inQuest.shoot ? <ShootQuestIsland key={`quest-${island}`} kana={inQuest.kana} sensitivity={sensitivity} onLeave={() => endQuest(true)} /> : <DodgeQuestIsland key={`quest-${island}`} kana={inQuest.kana} sensitivity={sensitivity} onLeave={() => endQuest(true)} />} {/* scene: **dodge** -> **door when quest_type is door**, mechanism: QuestPick.door */} {/* scene: **dodge** -> **shoot when quest_type is shoot**, mechanism: QuestPick.shoot */} {/* scene: **matching for every group** -> **bridge when quest_type is bridge**, mechanism: QuestPick.bridge */} {/* scene: **dodge** -> **matching when the quest has a group**, mechanism: QuestPick.group */} {/* scene: **by islandQuestType** -> **DodgeQuestIsland**, mechanism: the demo ships island 1 only */}
             <div style={{ position: 'absolute', top: 'calc(var(--safe-top) + 16px)', left: 'calc(var(--safe-left) + 16px)', zIndex: 5 }}>
-                <SettingsButton action={{ label: 'Back to Island', onClick: () => endQuest(false) }} /> {/* onClick: **setInQuest(false)** -> **endQuest(false)**, reason: leaving through settings counted the tile as cleared, mechanism: endQuest(false) drops the pending tile instead of adding it to done */}
+                <SettingsButton action={backToIsland} /> {/* action: **endQuest(false) at once** -> **backToIsland**, reason: an unfinished quest should ask before its progress is lost, and a finished one should count, mechanism: see backToIsland */} {/* onClick: **setInQuest(false)** -> **endQuest(false)**, reason: leaving through settings counted the tile as cleared, mechanism: endQuest(false) drops the pending tile instead of adding it to done */}
             </div>
             {/* settings: the cog at the quest's top left (the timer clock sits right of it, timerClock.tsx LEFT); "Back to Island" drops the quest like its own onLeave. zIndex 5 keeps it above the quests' flash / fade overlays (3-4) */}
             {/* <span style={{ position: 'absolute', top: 16, left: 16, zIndex: 2 }}>quest island (from island {island})</span> */} {/* label: **shown** -> **commented out**, mechanism: hidden for now; uncomment to show which island the quest came from */}

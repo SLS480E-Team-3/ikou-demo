@@ -11,6 +11,7 @@ import { ELENA, RYUUKO, type TrainingHud } from "../training"
 import { center } from "../dodge/dodgeTraining"
 import { questionsFor } from "../matching/matchingTraining"
 import type { KosoadoGroup } from "../../data/kosoado"
+import { setQuestCleared } from "../questCleared" // imports: **+ setQuestCleared**, mechanism: see setPhase
 // the bridge quest: the player and Ryuuko stand at the bottom left of the
 // dojo, three meaning areas wait at the top, and a strip of spikes lies
 // between. Ryuuko says a word, the player draws a line from where they stand
@@ -158,6 +159,7 @@ export function useBridgeTraining({ w, h, onLeave, group = 'pronoun', timerMs = 
 
     const setPhase = useCallback((p: BrPhase) => {
         phaseRef.current = p
+        if (p === 'success') setQuestCleared(true) // success: **phase only** -> **+ marks the quest cleared**, reason: settings' Back to Island asks before leaving an unfinished quest, mechanism: the flag in quests/questCleared.ts
         setPhaseState(p)
         clearTimer()
     }, [])

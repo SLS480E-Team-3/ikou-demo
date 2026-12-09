@@ -7,6 +7,7 @@ import { BUBBLE_BOARDER, BUBBLE_BORDER_W } from "@/components/Game/Entity/dialog
 import { ENT_H, ENT_W } from "@/components/Game/Entity/entityRenderer"
 import { overlaps, type PlayerBox } from "../../scene/gameScene"
 import { AGAIN, ELENA, RYUUKO, ROMAJI, levelsFor, playSpot, throwSpot, type TrainingHud, type TrainingPhase } from "../training"
+import { setQuestCleared } from "../questCleared" // imports: **+ setQuestCleared**, mechanism: see setPhase
 // a copy of training.ts's useTraining with shooting added. The pieces
 // training.ts exports (phases, NPC indices, spots, levels, romaji, hud type)
 // are imported so both trainings stay in step; training.ts itself is untouched
@@ -78,6 +79,7 @@ export function useShootTraining({ w, h, onLeave, kana = 'あ' }: { w: number, h
 
     const setPhase = useCallback((p: TrainingPhase) => {
         phaseRef.current = p
+        if (p === 'success') setQuestCleared(true) // success: **phase only** -> **+ marks the quest cleared**, reason: settings' Back to Island asks before leaving an unfinished quest, mechanism: the flag in quests/questCleared.ts
         setPhaseState(p)
         if (p !== 'play1' && p !== 'play2') { blocks.current = []; bullets.current = [] }
     }, [])

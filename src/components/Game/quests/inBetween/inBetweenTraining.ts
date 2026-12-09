@@ -10,6 +10,7 @@ import ryuuko from "../../npcs/dialogs/ryuuko.json"
 import { type PlayerBox } from "../../scene/gameScene"
 import { ELENA, RYUUKO, type TrainingHud } from "../training"
 import { center } from "../dodge/dodgeTraining"
+import { setQuestCleared } from "../questCleared" // imports: **+ setQuestCleared**, mechanism: see setPhase
 // the in-between quest (issue #12), built on matchingTraining.ts: a sentence
 // with one word missing is laid out on the dojo floor, one tile per character
 // with an equal gap before, between and after them. The player carries the
@@ -108,6 +109,7 @@ export function useInBetweenTraining({ w, h, onLeave, questions = IB_QUESTIONS, 
 
     const setPhase = useCallback((p: IbPhase) => {
         phaseRef.current = p
+        if (p === 'success') setQuestCleared(true) // success: **phase only** -> **+ marks the quest cleared**, reason: settings' Back to Island asks before leaving an unfinished quest, mechanism: the flag in quests/questCleared.ts
         setPhaseState(p)
         clearTimer()
     }, [])
