@@ -3,6 +3,7 @@
 Updated: 2026-12-09
 
 ## Done recently
+- Bridge quest: no word greeting during the run (2026-12-09, 21b45ce, pushed): Ryuuko's screen-wide greeting (the current word) is off while the run plays (`noGreeting` in `bridgeNpcs`); the word stays in her small bubble and `ask()` plays its clip. Checked in /MobDev/QuestBridge; the clip not heard (muted).
 - Landing holds until the island loads (2026-12-09, 7b8d513, pushed): Play preloads the island json (`islands/loadSaved.ts` `preloadSaved`) during the 3 s sail; if it is slower, the empty ocean stays until it arrives, and the game page uses the preloaded answer (no "loading…"). The boat ride already held on an empty sea. Checked in the browser with the API slowed; not on a phone.
 - Player name tag lower (2026-12-09, fd8aeff, pushed): `NAME_DROP = 10` in `Entity/playerRenderer.tsx` pushes the name under the player clear of the dark tile edge. Checked on island 1 in the browser; not on a phone.
 - TAP ME!! + role bubbles (2026-12-09, 3447cfc + 099cde1, pushed): a bobbing `HintBubble` (`Entity/hintBubble.tsx`) says TAP ME!! over the idle player on a tile path (hides during the ask, walks and the clear animation), and draws the NPC role tags (Start Quest / Instruction / Back to Island) under the NPCs, tail up, 5 px font. Checked on island 1 and its quest in the browser; not yet on a phone.
