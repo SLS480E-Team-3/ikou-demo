@@ -1,22 +1,23 @@
 # State
 
-<!-- Rewrite, don't append. Under 40 lines. Loaded automatically through CLAUDE.local.md. -->
 Updated: 2026-12-09
 
 ## Done recently
-- Demo game = `/MobDev/GameScene` (2026-12-09): `/Game/*` deleted (IslandScene, QuestScene, questComplete, utils/islands.ts). Landing Play and the library's ◀ go to `gameHref()` = `/MobDev/GameScene?island=<last island>`. Auth leftovers removed (`@supabase/ssr`, account SQL in `schema.ts`). Note: commit 152a72b (another session) had merged everything into `/Game` instead; the fix on top of it is uncommitted.
-- Landing page (2026-12-02, issue #15, branch `Issue15`): `/` is a title screen with the logo, Play and a floating NPC; Play sails the NPC right for 3 s, then opens the last island (`.okf/architecture/scenes/landing.md`). Not yet checked as a Home Screen app on a phone.
+- Settings cog + modal (2026-12-09, uncommitted): `hud/SettingsButton.tsx` at the top left of the island ("Back to Home" → `/`) and of every quest ("Back to Island"); tap or Esc opens, ✕ or Esc closes. Quest timer clock moved right (LEFT 16 → 68). Island path checked in the browser; quest path not yet checked.
+- Island travel boat ride (2026-12-09, e46da98, pushed): ◀ prev / next ▶ on `/MobDev/GameScene` play `TravelScene` (two left-to-right cuts in the leaving, then arriving island's sea color) while `loadSaved` fetches the next island; it opens on arrival with no second fetch. Side-view boat `public/img/boat-side.webp` from ikko's Nano Banana client + image_pixelizer. Preview at `/Dev/Travel` (`.okf/architecture/scenes/travel.md`). Checked in the browser (3 → 4) with stepped frames; not yet watched in real time on a phone.
+- Tile quest ask zooms in (2026-12-09, cc92e6b, pushed): on a tile path the はい / いいえ ask zooms the camera to TALK_ZOOM on the player like an NPC talk, and restores the zoom when it closes (`askZoom` prop on GameScene, set by `useTileWalk`). Checked on island 1 at 800 px wide; not yet checked on a phone.
+- Demo game = `/MobDev/GameScene` (2026-12-09, 9f23a77, pushed): `/Game/*` deleted (IslandScene with its side quest-link list, QuestScene, questComplete, utils/islands.ts). Landing Play and the library's ◀ go to `gameHref()` = `/MobDev/GameScene?island=<last island>`. Old `/Game/1` URLs now 404. Auth leftovers removed (`@supabase/ssr`, account SQL in `schema.ts`).
+- Landing page (2026-12-02, issue #15): `/` is a title screen with the logo, Play and a floating NPC; Play sails right for 3 s, then opens the last island (`.okf/architecture/scenes/landing.md`). Not yet checked as a Home Screen app on a phone.
 - Auth removed (2026-11-30): no accounts, every page open, progress in browser localStorage (`.okf/decisions/no-accounts.md`).
 - Library (2026-11-30): book button on the island → `/Library` with 5 shelves, shelf modal, book pages (`.okf/architecture/scenes/library.md`). Shelf 5 content TBD.
-- File structure refactor: `Game/Scene/` split into `scene/`, `quests/<type>/`, `hud/`, `data/`; docs specs in `docs/specs/`, SQL in `docs/sql/` (see `.okf/decisions/game-folder-layout.md`).
-- OKF bundle created in `.okf/`; the guides, scene notes and file-defs moved there from `docs/` (old copies deleted).
-- Before that (on `main`): bigger phone dialog panel and quest ask panel, Space / Shift key hints, user-testing fixes.
+- File structure refactor: `Game/Scene/` split into `scene/`, `quests/<type>/`, `hud/`, `data/` (see `.okf/decisions/game-folder-layout.md`).
 
 ## In progress
 - Nothing half-done.
 
 ## Next
-1. Plan each island's real quests in its GitHub issue ("Island 2" #2 … "Island 5" #5); they run placeholder dodge quests until then.
+1. Check the Vercel redeploy (no side links, Play → `/MobDev/GameScene`, boat ride on prev / next) and the ride as a Home Screen app on a phone.
+2. Plan each island's real quests in its GitHub issue ("Island 2" #2 … "Island 5" #5); they run placeholder dodge quests until then.
 
 ## Blockers / open questions
 - Run the "Drop the account tables" SQL in Supabase (last block of `docs/sql/SQL-query.md`).
