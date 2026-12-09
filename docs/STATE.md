@@ -3,6 +3,7 @@
 Updated: 2026-12-09
 
 ## Done recently
+- TAP ME!! bubble (2026-12-09, 3447cfc, pushed): a bobbing bubble over the player's head while idle on a tile path (`TapMe` in `islands/tiles.tsx`); hides during the ask, walks and the clear animation. Checked on island 1 in the browser; not yet on a phone.
 - Settings cog + modal (2026-12-09, 50febb2, pushed): `hud/SettingsButton.tsx` at the top left of the island ("Back to Home" → `/`) and of every quest ("Back to Island"); tap or Esc opens, ✕ or Esc closes; label in the pixel font. Quest timer clock moved right (LEFT 16 → 68). Island path checked in the browser; quest path (cog vs clock, Back to Island) not yet checked; the game does not pause while it is open.
 - Island travel boat ride (2026-12-09, e46da98, pushed): ◀ prev / next ▶ on `/MobDev/GameScene` play `TravelScene` (two left-to-right cuts in the leaving, then arriving island's sea color) while `loadSaved` fetches the next island; it opens on arrival with no second fetch. Side-view boat `public/img/boat-side.webp` from ikko's Nano Banana client + image_pixelizer. Preview at `/Dev/Travel` (`.okf/architecture/scenes/travel.md`). Checked in the browser (3 → 4) with stepped frames; not yet watched in real time on a phone.
 - Tile quest ask zooms in (2026-12-09, cc92e6b, pushed): on a tile path the はい / いいえ ask zooms the camera to TALK_ZOOM on the player like an NPC talk, and restores the zoom when it closes (`askZoom` prop on GameScene, set by `useTileWalk`). Checked on island 1 at 800 px wide; not yet checked on a phone.
