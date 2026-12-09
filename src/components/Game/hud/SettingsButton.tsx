@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from "react"
+import { setPaused } from "../scene/pause" // imports: **+ setPaused**, mechanism: the open modal pauses the game
 
 const COG = '/img/setting-cog.png' // 8 x 8 pixel-art cog
 
@@ -24,6 +25,12 @@ export default function SettingsButton({ action }: { action: SettingsAction }) {
     // Esc toggles the modal on a keyboard: one press opens it, the next
     // closes it. A window listener like GameScene's, so it works wherever
     // focus is; e.repeat drops a held key's auto-repeat so it doesn't flicker
+
+    useEffect(() => {
+        setPaused(open)
+        return () => setPaused(false)
+    }, [open])
+    // pause: **game runs under the modal** -> **paused while open**, reason: the quest timer and blocks kept going behind settings, mechanism: the flag in scene/pause.ts freezes GameScene's tick; the cleanup unpauses when the modal closes or the button unmounts (Back to Island / Home)
 
     return (
         <>
@@ -103,7 +110,7 @@ export default function SettingsButton({ action }: { action: SettingsAction }) {
     // the notifications one: a header with ✕ at its top right, and one action
     // button the caller picks (island: "Back to Home", quest: "Back to
     // Island"). ✕, a tap on the dim backdrop, or Esc again closes it. The
-    // game keeps running underneath (no pause)
+    // game is paused while it is open (scene/pause.ts)
 }
 // usage: <SettingsButton action={{ label, onClick }} /> at the top left of
 // IslandPreview, on the island (first in the hud column) and over a quest

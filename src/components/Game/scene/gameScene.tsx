@@ -12,6 +12,7 @@ import ObjectRenderer from "../Object/ObjectRenderer"
 import { HitBox, ObjectDef, PlacedObject, applyScale } from "../Object/gameObject"
 import { OBJECTS } from "../Object/objects"
 import MuteButton from "../hud/MuteButton"
+import { isPaused } from "./pause" // imports: **+ isPaused**, mechanism: the tick and Space stop while the settings modal is open
 // imports: **usePlayerName** -> **removed**, reason: auth removed, mechanism: no accounts, so no username; the tag stays player.name ('Player')
 // mute toggle drawn over the scene (see the end of the render)
 
@@ -673,6 +674,7 @@ export default function GameScene({ bgProps = TEMP_BG, player = TEST_PLAYER, sen
         let last: number | null = null
 
         const tick = (now: number) => {
+            if (isPaused()) { last = now; frame = requestAnimationFrame(tick); return } // tick: **always steps** -> **skips the step while paused**, reason: the quest kept running behind the settings modal, mechanism: no movement, onTick (quest timer, blocks) or camera update; last = now so the first frame after the pause gets dt ~0 instead of the whole pause
             const dt = last === null ? 0 : Math.min((now - last) / 1000, MAX_DT)
             last = now
             dtRef.current = dt
@@ -905,6 +907,7 @@ export default function GameScene({ bgProps = TEMP_BG, player = TEST_PLAYER, sen
             if (e.code === 'Space') { // Space: **none** -> **talk key**, reason: talk/advance NPC dialogs from the keyboard, mechanism: calls the latest pressSpace through spaceRef (this listener is mount-time, so a direct call would read stale props); preventDefault stops the page scroll / a focused button's click, e.repeat drops the auto-repeat of a held key so one press = one line
                 if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
                 e.preventDefault()
+                if (isPaused()) return // Space: **talks / shoots** -> **ignored while paused**, reason: it advanced talks and fired under the settings modal, mechanism: returns after preventDefault, so the focused modal button isn't clicked either
                 if (!e.repeat && !onShootRef.current?.()) spaceRef.current() // Space: **always talk** -> **shoot first**, mechanism: onShoot returns false (or is unset) outside a level, so Space still talks there
                 return
             }
