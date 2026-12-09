@@ -181,6 +181,7 @@ export function useBridgeTraining({ w, h, onLeave, group = 'pronoun', timerMs = 
         if (!q) return
         labels.current = shuffle([q.answer, ...shuffle(q.pool).slice(0, 2)])
         bubble.current = q.word
+        playLine(dialogUrl('ryuuko', q.word)) // voice: **only from her in-range greeting** -> **at every question**, reason: the greeting is off during the run, mechanism: the word's clip (public/dialog/ryuuko/<word>.mp3, preloaded in startRun) plays as the word shows in her bubble
         stroke.current = []
         bridge.current = []
         drawing.current = false
@@ -414,15 +415,9 @@ export function useBridgeTraining({ w, h, onLeave, group = 'pronoun', timerMs = 
     const playerLabel = useCallback((): string | undefined =>
         phaseRef.current === 'play' ? `${current.current}/${questionsRef.current.list.length}` : undefined, [])
 
-    const getWord = useCallback(() => {
-        const list = questionsRef.current.list
-        const q = list[Math.min(current.current, list.length - 1)]
-        return { word: q.word, romaji: q.romaji }
-    }, [])
-    // the word being asked now (the last one after the run), for Ryuuko's
-    // in-range greeting during play
+    // getWord: **the word being asked, for Ryuuko's in-range greeting** -> **removed**, reason: the bridge run has no word greeting now (npcs.ts bridgeNpcs), mechanism: ask() plays the word's clip instead
 
-    return { phase, onTick, onChoice, onTalkEnd, onArrive, renderWorld, getHud, cameraFocus, playerLabel, talkRequest, moveRequest, walkPath, strokeStart, strokeMove, strokeEnd, getWord } // return: **+ getWord**, mechanism: bridgeNpcs shows the word instead of いくわよ！
+    return { phase, onTick, onChoice, onTalkEnd, onArrive, renderWorld, getHud, cameraFocus, playerLabel, talkRequest, moveRequest, walkPath, strokeStart, strokeMove, strokeEnd } // return: **+ getWord**, mechanism: bridgeNpcs shows the word instead of いくわよ！
 }
 // usage: like useMatchingTraining, plus walkPath / onArrive for GameScene's
 // tap mode (on during 'play', so the stick never moves the player) and the

@@ -4,7 +4,7 @@ title: "bridgeTraining"
 description: "Game logic of the bridge quest: Ryuuko says a こそあど word, the player draws a line over a strip of spikes to one of three meaning areas and walks it; a wrong bridge breaks mid-gap and blacks out."
 resource: src/components/Game/quests/bridge/bridgeTraining.ts
 tags: [quests, file-def]
-generated: { by: claude-code, at: 2026-11-29T22:04:48-10:00 }
+generated: { by: claude-code, at: 2026-12-09T16:00:00-10:00 }
 ---
 
 # bridgeTraining
@@ -28,7 +28,7 @@ Hook that runs the quest's phases (`intro` → `play` → `success` → `again`)
 | `group` | `KosoadoGroup?` | which four words the run asks (default `pronoun`); words and meanings from `questionsFor` (matchingTraining.ts) |
 | `timerMs` | `number?` | the drawing timer in ms (default 10000) |
 
-**Output:** `{ phase, onTick, onChoice, onTalkEnd, onArrive, renderWorld, getHud, cameraFocus, playerLabel, talkRequest, moveRequest, walkPath, strokeStart, strokeMove, strokeEnd, getWord }`. `getWord()` gives the word being asked (`{ word, romaji }`), which `bridgeNpcs` shows as Ryuuko's in-range greeting during play. `walkPath` / `onArrive` go to GameScene's tap mode; `strokeStart(x, y)` / `strokeMove(x, y)` / `strokeEnd()` take screen px from the shell's drawing layer. `getHud().playing` is true only while drawing; `getHud().blackAt` is when the last blackout began. `cameraFocus()` gives the camera point during `ask` / `draw` (halfway between the areas' top and the player's feet, so both fit on a phone), else `undefined` (follow the player).
+**Output:** `{ phase, onTick, onChoice, onTalkEnd, onArrive, renderWorld, getHud, cameraFocus, playerLabel, talkRequest, moveRequest, walkPath, strokeStart, strokeMove, strokeEnd }`. During play the word shows only in Ryuuko's own small bubble (`TargetBubble` in `renderWorld`), and `ask()` plays its clip; `bridgeNpcs` sets `noGreeting` while the run plays, so no screen-wide greeting covers the field. `walkPath` / `onArrive` go to GameScene's tap mode; `strokeStart(x, y)` / `strokeMove(x, y)` / `strokeEnd()` take screen px from the shell's drawing layer. `getHud().playing` is true only while drawing; `getHud().blackAt` is when the last blackout began. `cameraFocus()` gives the camera point during `ask` / `draw` (halfway between the areas' top and the player's feet, so both fit on a phone), else `undefined` (follow the player).
 
 **Side effects:** plays Ryuuko's `mt-correct` / `mt-wrong` clips and the damage sound; moves the player to the start before each word and after a fall.
 
